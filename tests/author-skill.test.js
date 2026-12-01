@@ -14,6 +14,8 @@ const optional=select({kind:'text-tool',optional:{systemNeeds:['network']}});ass
 assert.throws(()=>select({kind:'chat'}));assert.throws(()=>select({kind:'text-tool',compilerMissing:true}));
 for(let level=0;level<=4;level++){
  const project=path.join(temp,'level-'+level);run(cli,['init',project,String(level)]);run(cli,['init',project,String(level)],false);
+ const marketFile=path.join(project,'market.json'),marketConfig=JSON.parse(fs.readFileSync(marketFile,'utf8'));
+ assert.equal(marketConfig.readme,'README.md');assert.deepEqual(marketConfig.images,[]);checks+=2;
  if(level>0&&level<4)run(path.join(project,'build.js'));
  run(path.join(project,'test.js'));
  for(const command of ['validate','test','market-check'])run(cli,[command,project]);
@@ -24,6 +26,8 @@ for(let level=0;level<=4;level++){
 }
 const agentProject=path.join(temp,'agent-tool-sample');
 const agentInit=JSON.parse(run(cli,['init',agentProject,'agent-tool']).stdout);assert.equal(agentInit.level,2);assert.equal(agentInit.kind,'agent-tool');checks+=2;
+const agentMarketFile=path.join(agentProject,'market.json'),agentMarket=JSON.parse(fs.readFileSync(agentMarketFile,'utf8'));
+assert.equal(agentMarket.readme,'README.md');assert.deepEqual(agentMarket.images,[]);checks+=2;
 run(path.join(agentProject,'build.js'));run(path.join(agentProject,'test.js'));
 for(const command of ['validate','test','market-check'])run(cli,[command,agentProject]);
 const agentManifestPath=path.join(agentProject,'plugin.json'),agentOriginal=fs.readFileSync(agentManifestPath),agentManifest=JSON.parse(agentOriginal);
@@ -31,6 +35,12 @@ assert.equal(agentManifest.provides['agent.tool@1'].scope,'agent');assert.equal(
 function badAgent(change){fs.writeFileSync(agentManifestPath,JSON.stringify(change));run(cli,['validate',agentProject],false);run(cli,['market-check',agentProject],false);fs.writeFileSync(agentManifestPath,agentOriginal);}
 badAgent({...agentManifest,calls:['status.read@1']});badAgent({...agentManifest,dataAccess:['chat.history']});badAgent({...agentManifest,compat:'api3'});
 const agentZip=path.join(temp,'agent-tool.zip');run(cli,['pack',agentProject,'--out',agentZip]);run(cli,['validate',agentZip]);
+const donationProject=path.join(temp,'level-1'),donationMarketFile=path.join(donationProject,'market.json');
+const donationMarketOriginal=fs.readFileSync(donationMarketFile),donationMarket=JSON.parse(donationMarketOriginal);
+donationMarket.donation={afdian:'https://afdian.com/a/test-author'};fs.writeFileSync(donationMarketFile,JSON.stringify(donationMarket));
+run(cli,['market-check',donationProject]);
+donationMarket.donation={afdian:'https://example.com/donate'};fs.writeFileSync(donationMarketFile,JSON.stringify(donationMarket));
+run(cli,['market-check',donationProject],false);fs.writeFileSync(donationMarketFile,donationMarketOriginal);
 const hostSelect=select({kind:'agent-tool'});assert.equal(hostSelect.level,2);
 const wasm=require(path.join(skill,'scripts/lib/unifiedWasm'));
 const protocol=require(path.join(skill,'scripts/lib/pluginProtocol'));

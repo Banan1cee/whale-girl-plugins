@@ -35,6 +35,18 @@ python <skill-installer>/scripts/install-skill-from-github.py --repo Banan1cee/w
 
 README ≤64 KiB；图片最多8张、每张≤2 MiB；market.json 只允许 readme/images/donation。精确格式由工具校验。默认 README.md；设置、预览、运行都在插件卡片设置，不新增启动器入口。
 
+`market.json` 初始化时只声明 README；需要图文预览或捐赠时再补：
+
+```json
+{
+  "readme": "README.md",
+  "images": ["preview.png"],
+  "donation": { "afdian": "https://afdian.com/a/your-name" }
+}
+```
+
+`donation` 可选，且只能由作者提供合法爱发电个人主页；用户没给链接就不要生成。README 引用的本地图片必须在 `images` 中声明；GIF 可直接作为展示图片。
+
 安全检测不证明代码无害、身份真实或微信送达，4 级安装到用户机器后仍是完整系统权限。合成输入不能覆盖所有分支，客户端不因有 attestation 就已内置自动验签。
 
 失败时修作者声明/实现/资料后重跑；不得降门禁或改生成索引。缺宿主扩展点停在草稿。更新同 ID 必须提高 version、author 不变；已发布同版本 ZIP 不覆盖、不删除，撤回不重写历史包。
