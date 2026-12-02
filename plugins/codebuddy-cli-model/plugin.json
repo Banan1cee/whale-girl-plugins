@@ -4,7 +4,7 @@
   "id": "codebuddy-cli-model",
   "name": "CodeBuddy CLI 直连",
   "author": "Grace-alan510",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "minAppVersion": "4.3.0",
   "description": "本轮回复交给本机 CodeBuddy CLI 生成；失败或跳过时用鲸鲸原模型回复。Key 只在用户本机设置里保存，不进包；默认不发送聊天历史。支持微信内发「模型」菜单切换、发「当前模型」查询、发「恢复默认模型」还原。",
   "entry": "plugin.js",
@@ -12,13 +12,12 @@
   "executionTimeoutMs": 120000,
   "provides": {
     "chat.generate@1": {
-      "mode": "replace",
-      "scope": "all"
+      "mode": "route",
+      "scope": "all",
+      "priority": 0
     }
   },
-  "calls": [
-    "model.complete@1"
-  ],
+  "calls": [],
   "settingsSchema": {
     "type": "object",
     "additionalProperties": false,

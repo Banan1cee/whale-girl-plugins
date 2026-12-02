@@ -4,7 +4,7 @@
   "id": "care-plus",
   "name": "主动搭话增强（4 级）",
   "author": "kelin",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minAppVersion": "4.3.0",
   "description": "保留随机沉默锚点、多目标调度、人物卡/日记话头与候选打分；运行期临时禁用官方主动搭话，停止或撤权后释放自己的 lease，并与 smart-care 共享发送去重账本。",
   "entry": "plugin.js",
@@ -21,7 +21,9 @@
     "model.complete@1",
     "message.send@1",
     "care.decide@1",
-    "features.control@1"
+    "features.control@1",
+    "care.context@1",
+    "diary.read@1"
   ],
   "settingsSchema": {
     "type": "object",
@@ -33,7 +35,9 @@
       "maxPerDay": { "type": "integer", "minimum": 0, "maximum": 50, "title": "每天上限" },
       "bootSilentMinutes": { "type": "integer", "minimum": 0, "maximum": 1440, "title": "启动静默（分钟）" },
       "maxChars": { "type": "integer", "minimum": 12, "maximum": 200, "title": "单句字数" },
-      "dryRun": { "type": "boolean", "title": "只生成不发送" }
+      "dryRun": { "type": "boolean", "title": "只生成不发送" },
+      "inheritOfficial": { "type": "boolean", "title": "继承官方主动搭话设置", "description": "默认开启：沿用官方总开关、目标、时段、频率和每日上限。" },
+      "useDiary": { "type": "boolean", "title": "使用最近日记", "description": "默认开启：给主人的主动搭话会参考最近一篇日记。" }
     },
     "additionalProperties": false
   },

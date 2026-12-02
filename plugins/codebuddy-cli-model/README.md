@@ -1,8 +1,8 @@
-# CodeBuddy CLI 直连（codebuddy-cli-model）2.0.2
+# CodeBuddy CLI 直连（codebuddy-cli-model）2.0.3
 
 - 等级：**4 级 · Node.js（node-full）**
 - 扩展点：`chat.generate@1`（replace / all）
-- 宿主能力：`model.complete@1`（跳过/失败/未配置时交回原模型）
+- 宿主能力：无；跳过、失败或未配置时返回 route `pass`
 - 最低客户端：4.3.0
 - 旧版对照：`legacy/plugin.json`、`legacy/plugin.js`；旧 `build.js`/`tests/` 保留在目录里便于离线回归（不参与打包）
 
@@ -15,7 +15,7 @@
 1. **删除 `chat.prompt` 钩子**：新 `chat.generate@1` 输入直接带 `system`，不需要再借 prompt 把 system 存进会话 state。正常路径等价；若宿主新版 system 的拼装内容有差异，CLI 看到的人设可能略有不同。
 2. **会话状态改为插件文件**：菜单有效期、失败「只提示一次」标记从 `input.state` 移到 `state.json`（按 `chatId|senderId`）。多进程并发时可能互相覆盖；文件损坏会导致重复提示。
 3. **模型选择持久化仍在插件数据目录**：`model-choice.json`，只存模型 ID，不含 Key 或聊天内容。
-4. **非接管路径改为显式回退**：旧版返回 `{}` 让宿主用原模型；新版调用 `model.complete@1`。需要模型调用授权，且这是一次独立计费调用（与宿主内置生成同模型，但不是同一条内部调用路径）。
+4. **非接管路径使用 route pass**：旧版返回 `{}` 让宿主用原模型；新版返回 `{action:"pass"}`，不额外计费调用模型。
 5. **历史格式变化**：旧 `input.history` 是 `{role,text}`；新 `input.turns` 是 `{role,content}`，且宿主提供的历史范围可能不同（`historyTurns` 截取逻辑保留）。
 6. **`ctx.now` 不再提供**：菜单 TTL 与 message 相关时间改用 `Date.now()`；无实质行为差异。
 7. **保留不变**：CLI 调用方式（`-p`、`--output-format json`、`--no-session-persistence`、`--tools ""`、`--max-turns 1`、`shell:false`、argv 传参）、Key 占位识别、错误只给类别码、不写日志、不回显 stderr/Key、菜单命令与编号切换、`skipPatterns` 保护词、默认不发历史。
@@ -26,7 +26,7 @@
 ## 已知限制
 
 - 4 级不是沙箱：插件可起本机进程、可联网（由 CLI 自身行为决定）。启用时必须确认完整系统权限。
-- 若宿主未授权 `model.complete@1`，失败/跳过路径无法交回原模型（会直接报错或按提示返回），不会伪造回复。
+- 失败/跳过路径不申请宿主模型调用权限，由 route `pass` 继续原聊天流程。
 
 ## 网络出口
 
@@ -34,7 +34,7 @@
 - **真正出网的是被 spawn 的 CodeBuddy CLI 子进程**：`runCli()` 用 `spawn(process.execPath, [entry, '-p', …])` 起子进程（`shell:false`、参数走 argv、`--tools ""`、`--max-turns 1`、`--no-session-persistence`）。目标地址与协议由该 CLI 自己决定，本插件不代理、不解析、不重写请求。
 - 子进程环境由 `cliEnv()` 组装：剔除继承来的 `CODEBUDDY_*`/`WORKBUDDY_*` 与 `HTTP_PROXY`/`HTTPS_PROXY`/`ALL_PROXY`/`NO_PROXY`，再注入 `CODEBUDDY_API_KEY` 与可选的 `CODEBUDDY_INTERNET_ENVIRONMENT`——**插件不替用户决定代理**，也不会把宿主环境里别的密钥一起带进去。
 - 插件不监听端口：`randomCliPort()` 只生成 20000–59999 的随机数交给 CLI 的 `--port`，不 bind、不探测；端口冲突只表现为 CLI 报错，随后换一个随机端口重试一次。
-- 另一条出口是宿主能力 `model.complete@1`（`hostReply()`，回退原模型），由宿主负责实际网络行为。
+- 另一条出口是 `hostReply()` 返回的 route `pass`，由宿主负责原模型的实际网络行为。
 
 ## 写文件是否原子
 

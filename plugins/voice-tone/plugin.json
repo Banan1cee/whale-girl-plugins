@@ -1,14 +1,14 @@
 {
   "format": "whale-plugin/1",
-  "level": 3,
+  "level": 4,
   "id": "voice-tone",
   "name": "语音语气",
   "author": "Jy-Levent",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "minAppVersion": "4.3.0",
-  "description": "在 4.3 受限 Wasm 环境中注入 Breeze 语音标签规范，并在用户明确要求语音时按内置预设给草稿加官方标签；不控制当前回复的语音/文字通道，也不同步 voice-send.json。",
-  "entry": "plugin.wasm",
-  "runtime": "wasm-restricted",
+  "description": "恢复旧版自定义预设、语音概率与标签规则；每轮语气和发送通道交给宿主，不临时修改全局设置。",
+  "entry": "plugin.js",
+  "runtime": "node-full",
   "provides": {
     "chat.prompt@1": {
       "mode": "enhance",
@@ -19,7 +19,9 @@
       "scope": "all"
     }
   },
-  "calls": [],
+  "calls": [
+    "voice.settings@1"
+  ],
   "settingsSchema": {
     "type": "object",
     "properties": {
@@ -38,13 +40,20 @@
         "type": "integer",
         "minimum": -1,
         "maximum": 100,
-        "title": "语音概率覆盖（已停用）",
-        "description": "仅为旧设置迁移保留，不生效；4.3 插件接口不能决定本轮发送通道。"
+        "title": "语音概率覆盖",
+        "description": "-1 使用预设 voiceChance；0–100 覆盖随机语音概率。宿主语音关闭或自动概率为零时沿用原意图。"
       },
       "injectTagRules": {
         "type": "boolean",
         "title": "注入标签规范",
         "description": "把 Breeze 官方语音标签规则追加到 system；关闭后不改 system。"
+      },
+      "presetsJson": {
+        "type": "string",
+        "format": "multiline",
+        "maxLength": 20000,
+        "title": "自定义语音预设 JSON",
+        "description": "完整旧版 voice-presets.json 内容；留空读取宿主原文件或使用内置预设。"
       }
     },
     "additionalProperties": false

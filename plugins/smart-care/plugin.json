@@ -4,9 +4,9 @@
   "id": "smart-care",
   "name": "智能搭话（新协议版）",
   "author": "Jy-Levent",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "minAppVersion": "4.3.0",
-  "description": "保留点名搭话、搜索增强、定时主动搭话与被无视生气；care.decide 传入最近活跃会话，并与 care-plus 共用发送去重账本。官方 care 的完整软压仍受宿主能力边界限制。",
+  "description": "保留点名搭话、搜索增强、定时主动搭话与被无视生气；继承宿主 care 的目标、时段、频率和白名单，并从完整人设投影恢复兴趣词，与 care-plus 共用发送去重账本。",
   "entry": "plugin.js",
   "runtime": "node-full",
   "provides": {
@@ -114,7 +114,7 @@
         "type": "string",
         "maxLength": 400,
         "title": "兴趣词（逗号分隔）",
-        "description": "旧版从 persona.customPrompt 自动提取；新 persona.read 不返回 customPrompt，改为显式填写。"
+        "description": "可选手工补充；插件也会从宿主人设的 customPrompt/interests 自动提取。"
       }
     },
     "additionalProperties": false

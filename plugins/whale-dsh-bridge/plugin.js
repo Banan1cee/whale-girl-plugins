@@ -163,11 +163,8 @@ async function askBridge(cfg, input, personaText, signal) {
 }
 
 /** 旧实现返回 {} 让宿主回退；新 replace 模式改为显式用原模型补一条。 */
-async function hostReply(input, ctx) {
-  const result = await ctx.host.call('model.complete@1', {
-    system: String(input.system || ''), turns: Array.isArray(input.turns) ? input.turns : [],
-  });
-  return { text: String(result && result.text ? result.text : '').trim() };
+async function hostReply() {
+  return { action: 'pass' };
 }
 
 exports.providers = {

@@ -4,19 +4,25 @@
   "id": "xmding",
   "name": "小咪叮（4 级）",
   "author": "atroy",
-  "version": "2.0.2",
+  "version": "2.0.4",
   "minAppVersion": "4.3.0",
-  "description": "按会话 ID 或联系人名称发送文字或语音意图，支持 dryRun 与联系人搜索；新协议不再支持图片、回执查询和独立监听转发。",
+  "description": "按会话 ID 或联系人名称发送文字、语音或图片，支持 dryRun、联系人搜索、投递回执查询和宿主受管的 HTTP 转发监听。",
   "entry": "plugin.js",
   "runtime": "node-full",
   "provides": {
-    "tool.run@1": { "mode": "tool", "scope": "manual" }
+    "tool.run@1": { "mode": "tool", "scope": "manual" },
+    "app.start@1": { "mode": "observe", "scope": "all" },
+    "app.stop@1": { "mode": "observe", "scope": "all" }
   },
-  "calls": ["contacts.list@1", "message.send@1"],
+  "calls": ["contacts.list@1", "message.send@1", "message.sendImage@1", "message.status@1",
+    "relay.start@1", "relay.status@1", "relay.stop@1"],
   "settingsSchema": {
     "type": "object",
     "properties": {
-      "keepNewline": { "type": "boolean", "title": "保留换行", "description": "旧版默认把换行替换成 VT 以绕过旧发送器；新协议不保证该行为，默认原样发送。" }
+      "keepNewline": { "type": "boolean", "title": "保留换行", "description": "旧版默认把换行替换成 VT 以绕过旧发送器；新协议不保证该行为，默认原样发送。" },
+      "relayEnabled": { "type": "boolean", "title": "启用受管转发", "description": "默认开启；监听由宿主管理，撤销插件授权后自动关闭。" },
+      "relayBind": { "type": "string", "enum": ["127.0.0.1", "0.0.0.0", "::1"], "title": "监听地址", "description": "默认 0.0.0.0，保持旧版局域网转发行为。" },
+      "relayPort": { "type": "integer", "minimum": 0, "maximum": 65535, "title": "监听端口", "description": "默认 8790。" }
     },
     "additionalProperties": false
   },

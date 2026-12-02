@@ -190,7 +190,43 @@ async function main() {
   if (failed) process.exitCode = 1;
 }
 
-main().catch(error => {
+async function mainCurrent() {
+  console.log('offline contract tests for codebuddy-cli-model (whale-plugin/1)\n');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codebuddy-current-'));
+  const previous = process.cwd();
+  process.chdir(dir);
+  try {
+    const provider = plugin.providers && plugin.providers['chat.generate@1'];
+    check('导出 whale-plugin/1 chat.generate@1', typeof provider === 'function');
+    check('不再导出旧 hooks', plugin.hooks === undefined);
+    const run = async (text, extra = {}) => provider({
+      system: '你是鲸鲸',
+      turns: [],
+      message: { platform: 'wechat', chatType: 'private', chatId: 'chat', senderId: 'sender', text },
+    }, { settings: settings(extra), signal: new AbortController().signal });
+    const normal = await run('在吗');
+    check('CLI 替换本轮输出并带默认模型', normal.text.includes('离线模拟应答')
+      && normal.text.includes('模型=deepseek-v4.1-flash'), normal);
+    const echo = await run('在吗', { model: 'mock:echo' });
+    check('宿主 system 进入 CLI', echo.text.includes('SYS=你是鲸鲸'), echo);
+    const unsafe = await run('在吗', { model: 'mock:unsafe' });
+    check('控制字符与 @所有人 被清理', !/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(unsafe.text)
+      && unsafe.text.includes('@大家') && !unsafe.text.includes('@所有人'), unsafe);
+    const missing = await run('在吗', { apiKey: '' });
+    check('缺 Key 给出设置页配置提示', missing.text && missing.text.includes('设置') && missing.text.includes('原来的模型回复'), missing);
+    const pass = await run('在吗', { apiKey: '', onError: 'fallback' });
+    check('明确失败回退用 pass，不二次调用模型', pass.action === 'pass', pass);
+    const menu = await run('模型');
+    check('聊天内模型菜单仍可用', menu.text.includes('【选模型】'), menu);
+  } finally {
+    process.chdir(previous);
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+  console.log('\n' + passed + '/' + (passed + failed) + ' PASS');
+  if (failed) process.exitCode = 1;
+}
+
+(plugin.providers ? mainCurrent() : main()).catch(error => {
   console.error('TEST RUNNER ERROR: ' + (error.stack || error.message));
   process.exitCode = 1;
 });

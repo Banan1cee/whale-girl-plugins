@@ -1,6 +1,6 @@
 # 主动搭话增强（care-plus）
 
-- 版本：`1.1.0`
+- 版本：`1.1.1`
 - 最低宿主：`4.3.0`
 - 等级：`4`（`node-full` / `plugin.js`）
 - provides：`tool.run@1`、`task.tick@1`、`app.start@1`、`app.stop@1`

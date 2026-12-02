@@ -294,17 +294,45 @@ function findTarget(name, items) {
   return loose;
 }
 
-function interests(settings) {
-  return settings.interestWords.split(/[,，、;；|\s]+/).map(value => safeText(value, 24)).filter(value => value.length >= 2).slice(0, 14);
+function personaInterests(personaValue) {
+  const text = [
+    personaValue.customPrompt,
+    Array.isArray(personaValue.interests) ? personaValue.interests.join('\n') : personaValue.interests,
+  ].filter(Boolean).join('\n');
+  const out = [];
+  const add = (value) => {
+    const clean = safeText(value, 24)
+      .replace(/^(?:我|她|薇薇)?(?:很?喜欢|爱|爱好是?|感兴趣的是?|热衷于|平时(?:喜欢|爱))\s*/, '')
+      .replace(/^[\s\-*·、,，:：。.|/]+|[\s\-*·、,，:：。.|/]+$/g, '');
+    if (clean.length >= 2 && clean.length <= 24 && !/不|无感|讨厌|没兴趣/.test(clean)
+      && !out.includes(clean)) out.push(clean);
+  };
+  for (const match of text.matchAll(/(?:喜欢|热爱|感兴趣的是|热衷于)([\u4e00-\u9fa5A-Za-z0-9]{2,12})/g)) add(match[1]);
+  const section = text.match(/(?:兴趣爱好?|爱好|我的兴趣|喜欢的东西|其他爱好)\s*[:：]?\s*([\s\S]*?)(?=\n\s*(?:[一二三四五六七八九十]+[、.]|-|【)|$)/i);
+  if (section && section[1]) for (const value of section[1].split(/[\n、,，;；|/]+/)) add(value);
+  return out.slice(0, 14);
+}
+
+function interests(settings, personaValue) {
+  return [...new Set([
+    ...settings.interestWords.split(/[,，、;；|\s]+/),
+    ...personaInterests(personaValue || {}),
+  ].map(value => safeText(value, 24)).filter(value => value.length >= 2))].slice(0, 14);
 }
 
 function careSystem(personaValue, targetName, topic) {
   const name = safeText(personaValue.name || '鲸鲸', 80);
   const tone = safeText(personaValue.tone || personaValue.style || '自然、关心', 200);
   const owner = safeText(personaValue.ownerName || '主人', 80);
+  const profile = [
+    personaValue.personality ? `性格：${safeText(personaValue.personality, 500)}` : '',
+    personaValue.background ? `背景：${safeText(personaValue.background, 800)}` : '',
+    personaValue.customPrompt ? `补充设定：${safeText(personaValue.customPrompt, 1200)}` : '',
+  ].filter(Boolean).join('\n');
   return [
     `你是${name}，正在主动给「${targetName || '对方'}」发一条微信搭话。`,
     `你的语气：${tone}。`,
+    profile,
     `对方是${owner}的朋友；写一句自然、有上下文的关心，不要提 AI、插件、模型，不要写括号动作。`,
     topic ? `最近话题资料：${topic}` : '',
     '一句话，8~60 字；只输出这句话本身。',
@@ -338,7 +366,7 @@ async function searchTopic(host, word) {
 
 async function generateCare(host, target, settings) {
   const personaValue = await persona(host);
-  const words = interests(settings);
+  const words = interests(settings, personaValue);
   let topic = '';
   if (words.length && Math.random() * 100 < settings.careInterestChance) {
     topic = await searchTopic(host, words[Math.floor(Math.random() * words.length)]);

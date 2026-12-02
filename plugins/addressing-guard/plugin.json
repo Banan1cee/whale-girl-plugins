@@ -1,0 +1,63 @@
+{
+  "format": "whale-plugin/1",
+  "level": 4,
+  "id": "addressing-guard",
+  "name": "对话归属识别",
+  "author": "linjiaspace",
+  "version": "2.0.0",
+  "minAppVersion": "4.3.0",
+  "description": "恢复群聊对话归属识别、稳定成员身份、结果缓存与失败熔断。明确点名、判断不明或故障均放行。",
+  "entry": "plugin.js",
+  "runtime": "node-full",
+  "executionTimeoutMs": 20000,
+  "provides": {
+    "chat.pre_reply@1": {
+      "mode": "gate",
+      "scope": "all"
+    }
+  },
+  "calls": [
+    "memory.recent@1",
+    "model.complete@1"
+  ],
+  "dataAccess": [
+    "chat.history"
+  ],
+  "settingsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "title": "启用识别"
+      },
+      "botNames": {
+        "type": "string",
+        "title": "机器人名字",
+        "description": "逗号分隔，默认 鲸鲸,小鲸,大肥鱼,鲸鱼娘"
+      },
+      "windowMs": {
+        "type": "integer",
+        "title": "接话窗口（毫秒）",
+        "minimum": 0,
+        "maximum": 3600000
+      },
+      "modelTimeoutMs": {
+        "type": "integer",
+        "title": "模型超时（毫秒）",
+        "minimum": 500,
+        "maximum": 18000
+      },
+      "useModel": {
+        "type": "boolean",
+        "title": "启用模型判断"
+      },
+      "cacheTtlMs": {
+        "type": "integer",
+        "title": "缓存有效期（毫秒）",
+        "minimum": 1000,
+        "maximum": 86400000
+      }
+    }
+  }
+}

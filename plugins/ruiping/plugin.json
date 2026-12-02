@@ -4,24 +4,44 @@
   "id": "ruiping",
   "name": "锐评",
   "author": "Peelorange233",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "minAppVersion": "4.3.0",
   "description": "先检索事实，再用金句或暴论锐评真实事件；4 级 Node 插件。新协议不再提供搜索渠道/attempts/dateFilter/thinking 元数据，chat.search 与 chat.generate 的 replace 为独占模式；生成失败无法交回宿主，详见 README。",
   "entry": "plugin.js",
   "runtime": "node-full",
   "provides": {
-    "chat.search@1": { "mode": "replace", "scope": "all" },
-    "chat.pre_reply@1": { "mode": "gate", "scope": "all" },
-    "chat.generate@1": { "mode": "replace", "scope": "all" },
-    "tool.run@1": { "mode": "tool", "scope": "manual" }
+    "chat.search@1": {
+      "mode": "route",
+      "scope": "all",
+      "priority": 150
+    },
+    "chat.pre_reply@1": {
+      "mode": "gate",
+      "scope": "all"
+    },
+    "chat.generate@1": {
+      "mode": "route",
+      "scope": "all",
+      "priority": 150
+    },
+    "tool.run@1": {
+      "mode": "tool",
+      "scope": "manual"
+    }
   },
-  "calls": ["search.query@1", "model.complete@1"],
+  "calls": [
+    "search.query@1",
+    "model.complete@1"
+  ],
   "settingsSchema": {
     "type": "object",
     "properties": {
       "mode": {
         "type": "string",
-        "enum": ["金句", "暴论"],
+        "enum": [
+          "金句",
+          "暴论"
+        ],
         "title": "锐评模式",
         "description": "金句偏短句结论；暴论偏强判断。"
       },
@@ -48,7 +68,14 @@
       },
       "freshness": {
         "type": "string",
-        "enum": ["", "today", "yesterday", "week", "month", "year"],
+        "enum": [
+          "",
+          "today",
+          "yesterday",
+          "week",
+          "month",
+          "year"
+        ],
         "title": "时效",
         "description": "搜索时效；空字符串表示不限定。"
       },

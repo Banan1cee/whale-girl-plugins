@@ -475,11 +475,8 @@ function runCli(options) {
 /* 非接管路径：用原模型回复（替代旧「返回 {} 交还宿主」）              */
 /* ------------------------------------------------------------------ */
 
-async function hostReply(input, ctx) {
-  const result = await ctx.host.call('model.complete@1', {
-    system: str(input.system), turns: Array.isArray(input.turns) ? input.turns : [],
-  });
-  return { text: sanitize(str(result && result.text)) };
+async function hostReply() {
+  return { action: 'pass' };
 }
 
 /* ------------------------------------------------------------------ */

@@ -4,7 +4,7 @@
   "id": "model-router",
   "name": "轻问路由",
   "author": "WhaleGirl社区贡献",
-  "version": "2.1.2",
+  "version": "2.1.4",
   "minAppVersion": "4.3.0",
   "description": "本地规则分流日常短问，支持 DeepSeek、Gemini 等渠道及主模型回退。私聊可切换 FAQ，支持 CSV 和旧问答库导入。",
   "entry": "plugin.js",
@@ -12,8 +12,9 @@
   "executionTimeoutMs": 60000,
   "provides": {
     "chat.generate@1": {
-      "mode": "replace",
-      "scope": "all"
+      "mode": "route",
+      "scope": "all",
+      "priority": 100
     },
     "tool.run@1": {
       "mode": "tool",
@@ -24,9 +25,7 @@
       "scope": "all"
     }
   },
-  "calls": [
-    "model.complete@1"
-  ],
+  "calls": [],
   "dataAccess": [
     "chat.history",
     "model.prompt"
@@ -60,7 +59,7 @@
       "lightRouting": {
         "type": "boolean",
         "title": "启用轻量分流",
-        "description": "默认关闭。开启后可分流日常短问。"
+        "description": "legacy 默认开启；conservative 默认关闭。显式关闭后走宿主原生生成。"
       },
       "channel": {
         "type": "string",
@@ -82,14 +81,14 @@
       "includeGroups": {
         "type": "boolean",
         "title": "群聊也参与轻量分流",
-        "description": "默认关闭。开启后允许群聊分流。"
+        "description": "legacy 默认允许群聊；conservative 需要显式开启。仍受宿主触发规则约束。"
       },
       "simpleMaxChars": {
         "type": "integer",
         "title": "轻量消息长度上限",
-        "description": "默认 60 字。",
+        "description": "legacy 默认180，范围20–1000；conservative 默认60，范围2–120。",
         "minimum": 2,
-        "maximum": 120
+        "maximum": 1000
       },
       "lightTimeoutMs": {
         "type": "integer",
@@ -289,6 +288,86 @@
             "description": "填写可信的 OpenAI 兼容地址。远程服务使用 HTTPS。"
           }
         }
+      },
+      "enabled": {
+        "type": "boolean",
+        "title": "总开关",
+        "description": "默认开启，关闭时继续宿主原生生成。"
+      },
+      "routingPolicy": {
+        "type": "string",
+        "enum": [
+          "legacy",
+          "conservative"
+        ],
+        "title": "路由规则",
+        "description": "默认 legacy：与旧版相同的短问题规则；conservative 只分流问候、笑话和短词翻译。"
+      },
+      "channelsJson": {
+        "type": "string",
+        "format": "multiline",
+        "maxLength": 20000,
+        "title": "旧版渠道 JSON",
+        "description": "可原样粘贴旧版 channelsJson。填写后优先于新渠道区。"
+      },
+      "channels": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "provider": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "baseUrl": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "model": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "apiKey": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        "title": "旧版渠道列表"
+      },
+      "simpleChannelId": {
+        "type": "string",
+        "maxLength": 40,
+        "title": "旧版轻量渠道 ID"
+      },
+      "timeoutSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 18,
+        "title": "旧版渠道超时（秒）",
+        "description": "默认12秒。"
+      },
+      "historyLimit": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5,
+        "title": "轻量历史条数",
+        "description": "legacy 模式默认0，不发送历史；最多5条。"
+      },
+      "fallbackSystemPrompt": {
+        "type": "string",
+        "format": "multiline",
+        "maxLength": 2000,
+        "title": "轻量系统提示词"
       }
     }
   }

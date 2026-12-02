@@ -1,8 +1,8 @@
-# DSH 桥接（whale-dsh-bridge）2.0.2
+# DSH 桥接（whale-dsh-bridge）2.0.3
 
 - 等级：**4 级 · Node.js（node-full）**
 - 扩展点：`chat.generate@1`（replace / all）
-- 宿主能力：`model.complete@1`（未启用/无 token/无文本/出错时交回原模型）
+- 宿主能力：无；未启用、无 token、无文本或出错时返回 route `pass`
 - 最低客户端：4.3.0
 - 旧版对照：`legacy/plugin.json` + `legacy/plugin.js`（旧版没有 README）
 
@@ -17,7 +17,7 @@
 1. **删除 `chat.prompt` 钩子**：新 `chat.generate@1` 输入直接带 `system`，不再需要把 system 缓存到 `state.persona`。DSH 看到的 system 内容取决于宿主本轮拼装，理论上等价，但若有差异需实测对比。
 2. **历史来源变化**：旧 `ctx.history`（最多 12 条 `{role,text}`）→ 新 `input.turns`（`{role,content}`，最多 100 条，插件截取最后 12 条）。宿主提供的历史范围（是否含本轮、是否含被忽略消息）可能不同。
 3. **`ctx.now` 移除**：messageId 用 `Date.now()`；id 冲突规避逻辑保留。
-4. **失败回退方式变化**：旧版返回 `{}` 由宿主回退；新版显式调用 `model.complete@1` 交回原模型（需要模型调用授权，且是一次独立计费调用）。
+4. **失败回退方式**：返回 `{action:"pass"}` 交回宿主原模型，不额外计费调用模型。
 5. **配置来源变化**：旧以 `config.json` 为主；新以卡片 settings 为主，旧文件只作只读回退。两者同时存在时旧值不会覆盖卡片设置（与旧版相反）。
 6. **取消语义**：新增监听宿主 `signal`，被取消时中止本机 fetch 并返回空文本（不会再等待超时）。
 7. **保留不变**：DSH wire format（`[[WHALE-BRIDGE v1]]` envelope + persona + 历史 + 当前消息）、SSE/JSON 两种解析、空响应回退、`last-error.json` 诊断、只访问设置地址、不执行 shell、不写别处。
@@ -32,7 +32,7 @@
 
 - **只有一个目标主机**：`askBridge()` 里 `fetch(<url>/v1/chat/completions)` 发 POST，`<url>` 只来自卡片设置 `url`（默认 `http://127.0.0.1:57321`，结尾斜杠会被裁掉），令牌放在 `Authorization: Bearer` 头。没有第二处 `fetch`、没有其它主机、没有代理或 DNS 改写，也不 `listen` 端口。
 - 超时受 `timeoutMs` 约束（`AbortController`，下限 1000 ms）；宿主下发的取消信号也会中止本次请求。非 2xx 只回 `http_<状态码>` 类别，不打印响应体。
-- 连不上、超时、空文本、出错时都交回原模型：`hostReply()` 调宿主能力 `model.complete@1`，由宿主负责它自己的网络行为。
+- 连不上、超时、空文本、出错时都交回原模型：`hostReply()` 返回 route `pass`，由宿主负责原模型的实际网络行为。
 - 设置留空令牌时插件**不转发**（直接回退），因此默认配置不会外发任何内容。
 
 ## 写文件是否原子

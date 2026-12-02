@@ -4,7 +4,7 @@
   "id": "notes",
   "name": "随手记",
   "author": "zh-hang",
-  "version": "2.0.2",
+  "version": "2.0.5",
   "minAppVersion": "4.3.0",
   "description": "本地随手记：/record 记录并自动归类，/read 按时间、类别、关键词或编号读回，/delete 软删除并支持 undo，/whoami 查看宿主字段。记录按发送者隔离，只写插件自己的数据目录；超长内容分段经宿主发送通道排队补发，不保证立即送达。",
   "entry": "plugin.js",
@@ -12,13 +12,13 @@
   "executionTimeoutMs": 20000,
   "provides": {
     "chat.generate@1": {
-      "mode": "replace",
-      "scope": "all"
+      "mode": "route",
+      "scope": "all",
+      "priority": 200
     }
   },
   "calls": [
-    "message.send@1",
-    "model.complete@1"
+    "message.send@1"
   ],
   "settingsSchema": {
     "type": "object",
@@ -62,9 +62,5 @@
         "description": "关闭后只回第一段并给翻页提示"
       }
     }
-  },
-  "dataAccess": [
-    "model.prompt",
-    "chat.history"
-  ]
+  }
 }

@@ -1,32 +1,28 @@
 'use strict';
-
-/**
- * voice-tone（whale-plugin/1，4 级）：Breeze 语音标签提示词 + 发送前标签增强。
- *
- * 旧版靠改写宿主 data/voice-send.json 的 Probability 来决定本轮发语音还是文字；
- * 新协议没有写宿主语音配置/发送通道的能力，chat.dispatched 只能观察、不能反向改设置。
- * 因此本版只保留能安全保留的两件事：
- *   1) chat.prompt@1：把“只用官方 34 个标签”的规则追加到 system；
- *   2) chat.before_send@1：用户明确要语音时，按预设给草稿插入官方标签。
- * 概率覆盖、发送后还原 Probability、同步 voice-send.json 的 Instructions 均删除。
- *
- * 注意：4 级 dataAccess（model.prompt）要等协议 v2；当前清单先不写，
- * 所以 prompt 在 v1 宿主拿不到 system，插件会抛错让宿主保留原 system（不会清空）。
- */
-
+// 旧版预设、规则顺序与文本加工保持一致；语音决策随本轮结果交给宿主。
+const BREAKS = '，,。！!？?；;…';
+// 表演型标签：作用于整句念法，放句首；其余一律按反应型处理（放触发词前）
 const LEAD_TAGS = ['[喊叫]', '[耳语]'];
-
+/** 注入给 LLM 的语音标签规范（放在 system prompt 末尾，不改人设文件）。 */
 const TAG_RULES_PROMPT = [
   '【语音音效标签（只在发语音时用）】',
   '可用标签仅限这些：[笑][轻笑][咯咯笑][哭声][抽泣][呜咽][叹气][惊呼][吸气][耳语][喊叫][停顿][清嗓][啧嘴][打哈欠][闷哼][冷笑][哼鼻子]。',
   '规则：一句最多用一个；表演型（[喊叫][耳语][冷笑]）放在整句最前面；反应型（[叹气][啧嘴][哼鼻子][轻笑][吸气]）紧贴触发词前面；不要自造其它标签（例如 [撒娇][笑眯眯][开心] 都不行）；发纯文字时完全不要带标签。',
 ].join('\n');
 
+
+const LEAD_WORDS = ['唉', '哎', '啧', '哼', '算了', '无所谓'];
+// 与 bridge/voice_reply.py 的 REQUEST / NEGATIVE / choose() 保持完全一致，
+// 这样插件能算准「这条回复一定会被发成语音」，避免给文字回复加上音效标签。
 const REQUEST = /(?:发|来|说|讲|回复)(?:给我|个|一条|一句|句|段|一段|条|一下|点|一段话|个回复|次|一)?\s*语音|用语音(?:回|说|讲)|语音(?:回我|回复|说一句)/;
+const NEGATIVE = /不要|别(?:再)?|不想|不用|不能|怎么|如何|他说|她说|有人说|关闭|取消|["“”‘’]/;
+// 「没写"语音"两个字、但明显是在要声音」的说法（在 REQUEST 之外补一层）
+// —— 这类以前会被当成普通聊天掉进概率骰子，用户看着像「我要语音她怎么打字」
 const EXTRA_VOICE = /(?:别|不用|不要)(?:再)?打字|打字太慢|直接说|说给我听|说句话|听你说|听你的声音|听听你的?声音|语音条|录(?:一)?段|发段录音|用嘴说|说话给我听|想听你|想听(?:你)?(?:撒|哄|唱|笑|叫|哼|念)/;
+
 const TEXT_ONLY = /(?:不要|别|不用|不想|取消|关闭).{0,12}语音|语音.{0,8}(?:不要|取消|关闭)|(?:用|只要|只用).{0,3}(?:文字|文本)|(?:文字|文本)回复/;
 
-// 旧版 DEFAULT_PRESETS 原样保留；不再写 appRoot 文件，作为内置预设。
+/** 内置默认预设：与分享包 voice-presets.json 完全一致，预设文件不存在时自动生成；已存在（哪怕损坏）绝不覆盖。 */
 const DEFAULT_PRESETS = {
   "_说明": "鲸鲸语音预设。改这里不用改代码，重启 WhaleGirl 生效。active 指向当前用哪套；tags 按顺序匹配，命中第一个就停（整段只插一个）。每条可以用 words（关键词数组，自动转义）或 pattern（正则，进阶）。tag 必须是 breeze 官方中文标签原词。 voiceChance = 这套预设的语音概率（0-100，插件按它掷骰子决定这条回语音还是文字；总概率设为 0 时插件不干预，只在你明确要语音时才发）。",
   "_标签参考": "笑[笑][轻笑][咯咯笑]｜哭[哭声][抽泣][呜咽][呻吟][哀号]｜呼吸[叹气][惊呼][吸气][呼气][喘息]｜发声[耳语][喊叫][惨叫][唱歌][哼歌][结巴][停顿]｜喉鼻[清嗓][咳嗽][吸鼻子]｜口腔[咂嘴][啧嘴]｜反射[打哈欠][打喷嚏][打嗝][打饱嗝][吞咽][干呕]｜反应[闷哼][冷笑][哼鼻子]",
@@ -341,24 +337,6 @@ const DEFAULT_PRESETS = {
   }
 };
 
-function normalizeSettings(raw) {
-  const value = raw && typeof raw === 'object' ? raw : {};
-  const chance = Number(value.voiceChanceOverride);
-  return {
-    enabled: value.enabled !== false,
-    preset: typeof value.preset === 'string' ? value.preset.trim().slice(0, 40) : '',
-    // 迁移后无发送通道控制；字段仅保留迁移兼容，不参与任何行为。
-    voiceChanceOverride: Number.isFinite(chance) ? Math.max(-1, Math.min(100, chance)) : -1,
-    injectTagRules: value.injectTagRules !== false,
-  };
-}
-
-function presetFor(settings) {
-  const prefer = settings.preset;
-  const active = String(DEFAULT_PRESETS.active || '');
-  const preset = (prefer && DEFAULT_PRESETS.presets[prefer]) || DEFAULT_PRESETS.presets[active] || DEFAULT_PRESETS.presets.irritable;
-  return preset && typeof preset === 'object' ? preset : null;
-}
 
 function compileRules(tags) {
   const out = [];
@@ -367,80 +345,91 @@ function compileRules(tags) {
     const tag = item.tag.trim();
     if (!/^\[.+\]$/.test(tag)) continue;
     let source = null;
-    if (typeof item.pattern === 'string' && item.pattern.trim()) source = item.pattern;
-    else if (Array.isArray(item.words) && item.words.length) {
-      const words = item.words.map(word => String(word == null ? '' : word).trim()).filter(Boolean);
-      if (words.length) source = '(?:' + words.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')';
+    if (typeof item.pattern === 'string' && item.pattern.trim()) {
+      source = item.pattern;
+    } else if (Array.isArray(item.words) && item.words.length) {
+      const words = item.words
+        .map((word) => String(word == null ? '' : word).trim())
+        .filter(Boolean)
+        .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (words.length) source = '(?:' + words.join('|') + ')';
     }
     if (!source) continue;
-    try { out.push({ re: new RegExp(source), tag }); } catch { /* 单条坏规则跳过 */ }
+    try {
+      out.push({ re: new RegExp(source), tag: tag });
+    } catch {
+      /* 跳过这一条 */
+    }
   }
   return out;
 }
 
+/**
+ * 插音频标签。分两类（实测 + 与 Breeze/ElevenLabs 实践一致）：
+ *
+ *   - 表演型（[喊叫] [耳语]）：放在整句最前面，让整句都用这个"念法"说。
+ *   - 反应型（[冷笑] [哼鼻子] [叹气] [啧嘴] [吸气] …）：放在**触发词前面**，
+ *     音效紧贴那句话说，不抢整句的语气。
+ *
+ * 触发词本来就在句首时，反应型标签自然落到句首（比如"烦死了，…"→"[哼鼻子] 烦死了，…"）。
+ * 已含标签、文本过短、或没命中规则时原样返回。
+ */
 function addTags(text, rules) {
-  const source = String(text == null ? '' : text);
-  if (source.length < 2 || source.includes('[') || source.includes(']')) return source;
+  const s = String(text == null ? '' : text);
+  if (s.length < 2 || s.indexOf('[') >= 0 || s.indexOf(']') >= 0) return s;
   for (const rule of rules) {
-    const match = rule.re.exec(source);
+    const match = rule.re.exec(s);
     if (!match) continue;
-    if (LEAD_TAGS.includes(rule.tag)) return (rule.tag + ' ' + source).trim();
-    const before = source.slice(0, match.index).trimEnd();
-    const after = source.slice(match.index);
-    if (!before) return (rule.tag + ' ' + after).trim();
+    if (LEAD_TAGS.indexOf(rule.tag) >= 0) {
+      return (rule.tag + ' ' + s).replace(/\s+$/, '');
+    }
+    const before = s.slice(0, match.index).replace(/\s+$/, '');
+    const after = s.slice(match.index);
+    if (!before) {
+      return (rule.tag + ' ' + after).replace(/\s+$/, '');
+    }
     const sep = /[，,。！!？?；;…]$/.test(before) ? '' : ' ';
-    return (before + sep + rule.tag + ' ' + after).trim();
+    return (before + sep + rule.tag + ' ' + after).replace(/\s+$/, '');
   }
-  return source;
+  return s;
 }
 
-/** 只在“用户明确要语音”时加标签；新协议无法确认发送通道，宁可少加。 */
+
 function wantsVoiceExplicit(incoming) {
   const raw = String(incoming == null ? '' : incoming);
   if (!raw || raw.length > 500) return false;
+  // 剥掉成对引号/书名号里的台词（"…" “…” ‘…’ 《…》）
   const core = raw
     .replace(/["“][^"“”]*["”]/g, ' ')
     .replace(/[‘][^‘’]*[’]/g, ' ')
     .replace(/《[^》]*》/g, ' ');
   if (TEXT_ONLY.test(core)) return false;
+  // 只排除真正的转述，不再因为引号或「别」而否决
   if (/他说|她说|有人说|听说|别人说/.test(core)) return false;
   return REQUEST.test(core) || EXTRA_VOICE.test(core);
 }
 
-async function prompt(input, ctx) {
-  input = input && typeof input === 'object' ? input : {};
-  const settings = normalizeSettings(ctx.settings);
-  if (!settings.enabled || !settings.injectTagRules) {
-    if (typeof input.system !== 'string') throw new Error('system_unavailable');
-    return { system: input.system };
-  }
-  const system = typeof input.system === 'string' ? input.system : '';
-  if (!system) throw new Error('system_unavailable'); // 宿主会保留原 system
-  if (system.includes('【语音音效标签')) return { system };
-  return { system: (system + '\n\n' + TAG_RULES_PROMPT).slice(0, 64000) };
-}
 
-async function beforeSend(input, ctx) {
-  input = input && typeof input === 'object' ? input : {};
-  const settings = normalizeSettings(ctx.settings);
-  const text = typeof input.text === 'string' ? input.text : '';
-  if (!settings.enabled || !text) return { text };
-  if (!wantsVoiceExplicit(input.message && input.message.text)) return { text };
-  if (settings.voiceChanceOverride === 0) return { text };
-  const preset = presetFor(settings);
-  if (!preset) return { text };
-  return { text: addTags(text, compileRules(preset.tags)).slice(0, 16000) };
-}
-
-module.exports = {
-  presets: DEFAULT_PRESETS,
-  providers: {
-    'chat.prompt@1': async (input, ctx) => prompt(input, ctx),
-    'chat.before_send@1': async (input, ctx) => beforeSend(input, ctx),
-    // 观察点：新协议不能反向改宿主语音配置；保留空返回，不伪装成功。
-    'chat.dispatched@1': async () => ({}),
-  },
+function on(value,fallback=true){return value===undefined||value===null||value===''?fallback:typeof value==='boolean'?value:!(/^(0|false|no|off)$/i.test(String(value)));}
+exports.providers={
+ 'chat.prompt@1':(input,ctx)=>{const s=ctx.settings||{};const system=String(input.system||'');return {system:on(s.enabled)&&on(s.injectTagRules)&&system&&!system.includes('【语音音效标签')?system+'\n\n'+TAG_RULES_PROMPT:system,...(Array.isArray(input.history)?{history:input.history}:{})};},
+ 'chat.before_send@1':async(input,ctx)=>{
+  const settings=ctx.settings||{}; const raw=String(input.text||''); if(!on(settings.enabled)||!raw.trim())return {text:raw};
+  let out;try{out=await ctx.host.call('voice.settings@1',{});}catch{return {text:raw};}
+  let data=out.presets||DEFAULT_PRESETS;
+  if(settings.presetsJson){try{data=JSON.parse(settings.presetsJson);}catch{return {text:raw};}}
+  const preset=data.presets?.[String(settings.preset||'').trim()]||data.presets?.[String(data.active||'')];
+  if(!preset)return {text:raw};
+  const cfg=out.config||{},msg=input.message||{},group=msg.chatType==='group';
+  if(cfg.Enabled!==true||(group?cfg.Groups:cfg.Private)===false)return {text:raw};
+  const incoming=String(msg.text||''); const chance=Number(cfg.Probability);
+  const instructions=String(preset.instructions||'').trim().slice(0,8000);
+  const certain=wantsVoiceExplicit(incoming)||(Number.isFinite(chance)&&chance>=100);
+  if(TEXT_ONLY.test(incoming))return {text:raw,voice:{delivery:'text',instructions}};
+  if(!certain&&(!Number.isFinite(chance)||chance<=0))return {text:raw,voice:{delivery:'text',instructions}};
+  const override=Number(settings.voiceChanceOverride??-1);
+  const target=override>=0&&override<=100?override:Number(preset.voiceChance??chance);
+  const want=certain||(Number.isFinite(target)&&target>0&&Math.random()*100<target);
+  return {text:want?addTags(raw.trim(),compileRules(preset.tags)):raw,voice:{delivery:want?'voice':'text',instructions}};
+ }
 };
-
-
-

@@ -1,8 +1,7 @@
 "use strict";
 
-// 小咪叮 4 级迁移版：只保留 tool.run 的 send/list/ping。
-// 独立监听转发、图片发送、投递回执查询、app.start/app.stop 保活全部删除；
-// 插件不监听端口、不走 /api/*、不读取宿主 config.json。
+// 小咪叮 4 级迁移版：文字、语音、图片发送与投递回执走宿主受控队列。
+// 旧版独立监听转发不允许由插件自行监听端口；如恢复，只能使用宿主管理的转发能力。
 const AUTHOR = "atroy";
 const VERSION = "2.0.2";
 const MAX_TEXT = 4000;
@@ -98,8 +97,7 @@ async function doSend(host, input, settings) {
   if (!text) return fail("missing_text", "text 必填");
   if ([...text].length > MAX_TEXT) return fail("text_too_long", "text 最多 " + MAX_TEXT + " 字");
   const delivery = String(input.delivery || "text").toLowerCase();
-  if (delivery === "image") return fail("unsupported_delivery", "新协议没有图片投递能力");
-  if (delivery !== "text" && delivery !== "voice") return fail("invalid_delivery", "delivery 只能是 text 或 voice");
+  if (!["text", "voice", "image"].includes(delivery)) return fail("invalid_delivery", "delivery 只能是 text / voice / image");
   const resolved = await resolveTarget(host, input);
   if (resolved.error) return resolved.error;
   const target = resolved.target;
@@ -117,16 +115,39 @@ async function doSend(host, input, settings) {
     return { ok: true, action: "send", dryRun: true, resolved: candidate(target), planned: plan,
       note: "dryRun 只解析目标，未排队任何消息" };
   }
-  const out = await host.call("message.send@1", plan);
+  if (delivery === "image") {
+    const file = String(input.file || "").trim();
+    if (!file) return fail("missing_file", "发图片需要 file（本机绝对路径）");
+    if (!/^(?:[A-Za-z]:[\\/]|\\\\|\/)/.test(file)) return fail("invalid_file", "file 必须是本机绝对路径");
+    plan.file = file;
+    delete plan.text;
+    delete plan.delivery;
+  }
+  const out = await host.call(delivery === "image" ? "message.sendImage@1" : "message.send@1", plan);
   return {
     ok: true, action: "send",
     queued: Boolean(out && out.status === "queued"),
     delivered: false,
     confirmed: false,
     id: String((out && out.id) || ""),
-    status: String((out && out.status) || "queued"),
+    status: String((out && out.status) || "queued"), delivery: delivery,
     chat: { chatId: target.chatId, name: target.label || target.name || "", isGroup: target.isGroup },
-    note: "queued 只代表已排队到宿主发送通道，不是微信已送达；新协议没有回执查询",
+    note: "queued 只代表已排队到宿主发送通道；请用 action=status 查询最终回执",
+  };
+}
+
+async function doStatus(host, input) {
+  const id = String(input.id || input.taskId || input.receiptId || "").trim();
+  if (!id) return fail("missing_id", "status 需要发送返回的 id");
+  const out = await host.call("message.status@1", { id });
+  return {
+    ok: true, action: "status", id: String(out && out.id || id),
+    status: String(out && out.status || "unknown"),
+    queued: out && out.status === "queued",
+    delivered: Boolean(out && out.confirmed === true),
+    confirmed: Boolean(out && out.confirmed === true),
+    ...(Number.isFinite(out && out.finishedAt) ? { finishedAt: out.finishedAt } : {}),
+    note: "confirmed=true 只表示宿主观察到发送证据；语音仍以微信实际收到为准",
   };
 }
 
@@ -139,11 +160,31 @@ async function doList(host, input) {
     count: items.length, truncated: directory.items.length > items.length, items: items };
 }
 
-function doPing() {
+async function doPing(host, settings) {
+  let relay = null;
+  if (host && typeof host.call === "function") {
+    try { relay = await host.call("relay.status@1", {}); } catch { relay = null; }
+  }
   return { ok: true, action: "ping", name: "xmding", version: VERSION, author: AUTHOR, level: 4,
     actions: ["send", "list", "ping", "status"],
-    removed: ["relay (0.0.0.0:8790 监听转发)", "image delivery", "whale.delivery 回执查询",
-      "app.start/app.stop 启停", "宿主 config/token 读取"] };
+    removed: ["插件自行监听 0.0.0.0:8790", "绕过宿主 /api/* 的环回转发", "宿主 config/token 读取"],
+    relay: relay,
+    note: "relay 由宿主受管，仍使用 x-bot-token 校验；插件自身不监听端口" };
+}
+
+function relayConfig(settings) {
+  return {
+    enabled: settings.relayEnabled !== false,
+    bind: ["127.0.0.1", "0.0.0.0", "::1"].includes(String(settings.relayBind || ""))
+      ? String(settings.relayBind) : "0.0.0.0",
+    port: Math.max(0, Math.min(65535, Math.trunc(Number(settings.relayPort) || 8790))),
+  };
+}
+
+async function startRelay(host, settings) {
+  const cfg = relayConfig(settings);
+  if (!cfg.enabled) return { listening: false, bind: "", port: 0 };
+  return host.call("relay.start@1", { bind: cfg.bind, port: cfg.port });
 }
 
 exports.providers = {
@@ -155,16 +196,26 @@ exports.providers = {
     try {
       if (action === "send") return await doSend(host, input || {}, settings);
       if (action === "list") return await doList(host, input || {});
-      if (action === "ping") return doPing();
-      if (action === "status") {
-        return fail("unsupported", "新协议没有投递回执查询；message.send@1 只返回 queued，不代表已送达");
-      }
-      if (action === "") return fail("missing_action", "action 必填：send/list/ping");
+      if (action === "ping") return await doPing(host, settings);
+      if (action === "status") return await doStatus(host, input || {});
+      if (action === "") return fail("missing_action", "action 必填：send/status/list/ping");
       return fail("unsupported_action", "不支持的动作：" + action);
     } catch (error) {
       // 用户可见错误只回类别，不透出宿主/内部错误文本（可能含路径、能力名或参数细节）。
       if (error && error.message === "contacts_unavailable") return fail("contacts_unavailable", "读取联系人失败，请稍后重试");
       return fail("xmding_failed", "操作失败，请稍后重试；如果持续失败，请查看宿主日志");
     }
+  },
+  "app.start@1": async (_input, context) => {
+    const host = context && context.host;
+    if (!host || typeof host.call !== "function") return { ok: false, error: "relay_host_unavailable" };
+    try { return { ok: true, relay: await startRelay(host, (context && context.settings) || {}) }; }
+    catch { return { ok: false, error: "relay_start_failed" }; }
+  },
+  "app.stop@1": async (_input, context) => {
+    const host = context && context.host;
+    if (!host || typeof host.call !== "function") return { ok: true, relay: null };
+    try { return { ok: true, relay: await host.call("relay.stop@1", {}) }; }
+    catch { return { ok: true, relay: null }; }
   },
 };

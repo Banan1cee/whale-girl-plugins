@@ -1,6 +1,6 @@
 # 智能搭话（smart-care）
 
-- 版本：`2.1.0`
+- 版本：`2.1.1`
 - 最低宿主：`4.3.0`
 - 等级：`4`（`node-full` / `plugin.js`）
 - provides：`task.tick@1`、`chat.pre_reply@1`、`chat.prompt@1`、`chat.search@1`

@@ -703,6 +703,7 @@ function hostSdk(host) {
       const input = { query: String(query || '').slice(0, 2000) };
       if (!input.query) throw new Error('search_query_empty');
       if (options.freshness && FRESHNESS.includes(options.freshness) && options.freshness) input.freshness = options.freshness;
+      if (options.dateRange) input.dateRange = options.dateRange;
       if (Number.isInteger(options.timeoutMs) && options.timeoutMs >= 500) input.timeoutMs = options.timeoutMs;
       return host.call('search.query@1', input);
     },
@@ -724,6 +725,7 @@ function emptyChatSearch() {
 function toChatSearch(value) {
   const normalized = normalizeSearch(value);
   const items = normalized.items.slice(0, 30).map(item => ({
+    provider: item.provider || '',
     title: item.title || '（无标题）',
     url: item.url || '',
     snippet: item.snippet || '',
@@ -732,10 +734,11 @@ function toChatSearch(value) {
   }));
   const status = ['ok', 'empty', 'failed'].includes(normalized.status)
     ? normalized.status : (items.length ? 'ok' : 'empty');
-  return { text: normalized.text.slice(0, 32000), items, status };
+  return { text: normalized.text.slice(0, 32000), items, status, reason: normalized.reason,
+    attempts: normalized.attempts, dateFilter: normalized.dateFilter, requested: normalized.requested };
 }
 
-// replace 的 chat.search 与 chat.generate 之间没有搜索上下文，且两次调用是两个进程：
+// route 的 chat.search 与 chat.generate 之间没有搜索上下文，且两次调用是两个进程：
 // 用 worker 私有 cwd 的文件缓存（TTL 3 分钟、最多 16 条、取一次即删）。
 const CACHE_FILE_NAME = 'ruiping-search-cache.json';
 const CACHE_TTL_MS = 3 * 60 * 1000;
@@ -835,9 +838,9 @@ exports.providers = {
   'chat.search@1': async (input, context = {}) => {
     const config = normalizeSettings(context.settings);
     const message = input?.message || {};
-    if (!config.inChat) return emptyChatSearch();
+    if (!config.inChat) return { action: 'pass' };
     const request = parseRequest(message.text, config, Date.now());
-    if (!request || request.missingTopic) return emptyChatSearch();
+    if (!request || request.missingTopic) return { action: 'pass' };
     const search = await gather(hostSdk(context.host), request, config);
     rememberSearch(message, search);
     return toChatSearch(search);
@@ -855,9 +858,9 @@ exports.providers = {
   'chat.generate@1': async (input, context = {}) => {
     const config = normalizeSettings(context.settings);
     const message = input?.message || {};
-    if (!config.inChat) return { text: '' };
+    if (!config.inChat) return { action: 'pass' };
     const request = parseRequest(message.text, config, Date.now());
-    if (!request || request.missingTopic) return { text: '' };
+    if (!request || request.missingTopic) return { action: 'pass' };
     const sdk = hostSdk(context.host);
     const search = takeSearch(message) || await gather(sdk, request, config);
     const result = await judge(sdk, request, config, search, Date.now());
@@ -868,8 +871,8 @@ exports.providers = {
     if (result.reason === 'verdict_numbers_unverified') {
       return { text: '这条里的数字我没在资料里核对到，先不锐评，免得编。' };
     }
-    // 新协议 replace 没有「交回宿主」通道；失败时返回空文本，由宿主按 plugin_empty 处理。
-    return { text: '' };
+    // 没有认领本轮时交回宿主原流程，保留原生工具、搜索和发送语义。
+    return { action: 'pass' };
   },
 
   'tool.run@1': runTool,

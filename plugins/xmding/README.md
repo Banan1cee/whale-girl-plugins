@@ -1,46 +1,50 @@
-# 小咪叮（xmding · whale-plugin/1 4 级 · 2.0.2）
+# 小咪叮（xmding）2.0.4
 
-- 等级：`level 4`（`node-full`，`plugin.js`）
-- provides：`tool.run@1`（mode `tool`，scope `manual`）
-- calls：`contacts.list@1`、`message.send@1`
-- 最低宿主：`minAppVersion 4.3.0`
-- 当前源码与安装包使用 `whale-plugin/1`；`legacy/` 仅为归档，不进入包，不手改任何目录。
+- 等级：**4 级 · Node.js（node-full）**
+- 扩展点：`tool.run@1`、`app.start@1`、`app.stop@1`
+- 宿主能力：`contacts.list@1`、`message.send@1`、`message.sendImage@1`、`message.status@1`、`relay.start@1`、`relay.status@1`、`relay.stop@1`
+- 最低客户端：4.3.0
 
-## 保留的 tool 契约
+## 动作
 
-| action | 输入 | 输出 |
-| --- | --- | --- |
-| `send` | `{ to 或 chatId, text, delivery?: "text"\|"voice", dryRun?: true }` | 旧字段形状保留：`{ok, action, queued, delivered:false, confirmed:false, id, status, chat, note}`；`dryRun` 只解析目标 |
-| `list` | `{ q?, type? }` | `{ok, action:"list", account, total, count, truncated, items:[{wxid,name,isGroup}]}` |
-| `ping` | 无 | 版本/作者/等级/动作清单 + 已移除能力 |
-| `status` | 无 | 明确 `unsupported`：新协议没有回执查询，不伪造送达 |
+| action | 行为 |
+| --- | --- |
+| `send` | 按 ID / 昵称 / 备注定位会话，发送文字、语音意图或图片；支持 `dryRun` |
+| `status` | 用发送返回的 `id` 查询宿主真实回执 |
+| `list` | 搜索联系人缓存 |
+| `ping` | 返回版本、动作和受管 relay 状态 |
 
-寻址规则与旧版一致：显式 ID → 精确 ID → 精确名称/备注 → 唯一包含；多命中返回 `ambiguous_target` 与候选。联系人来自 `contacts.list@1`（`plugins/xmding/plugin.js` 的 `resolveTarget`）。
+图片通过 `message.sendImage@1` 复制到宿主管理的附件目录，再进入附件队列；不把任意站点或 `/api` 请求伪装成图片。回执只有 `confirmed:true` 才表示宿主观察到发送证据，`queued` 不是已送达。
 
-## 2.0.2 修复
+## 受管转发
 
-- 删除仅供本地测试的 `exports.__test` 调试导出（生产入口只留 `exports.providers`）。
+旧版插件自行监听 `0.0.0.0:8790`。新版由宿主管理监听器：
 
-## 2.0.1 修复
+- 仍请求 `/api/*`，仍用 `x-bot-token` 校验；
+- 插件不接触宿主 token，也不自行 `listen`；
+- 插件停用、授权撤销或宿主停机时关闭监听；
+- `/healthz` 返回不含 token 的存活信息。
 
-- 联系人数组防御：`dedupe` 跳过 `null`/字符串等非对象项；`contacts.list@1` 的 `items` 缺失或不是数组时按空列表处理，不再抛 `TypeError`，走「找不到联系人」的正常分支。
-- 用户可见错误只回 `contacts_unavailable` / `xmding_failed` 固定文案，不回显宿主/内部错误文本（可能含路径、能力名与参数细节）。
-- `message.send@1` 的 `chatId`/`name` 按 registry 上限截断（120/80），超长显式 ID 在调用前返回 `invalid_target`。
+设置默认 `relayEnabled:true`、`relayBind:"0.0.0.0"`、`relayPort:8790`，保持旧调用方习惯；不需要局域网转发时改为 `127.0.0.1` 或关闭。
 
-## 逐条差异（旧 → 新）
+## 设置
 
-1. **独立监听转发（默认 0.0.0.0:8790）整段删除**：旧 `plugin.js:687` 的 `http.createServer`、`app.start`(:722)/`app.stop`、`timer.tick` 保活(:712) 全部移除。插件不得监听端口，新协议也没有 `/api/plugins/run` 与宿主 token；原先依赖 `http://127.0.0.1:8790` 的调用方需要改为在市场/宿主里手动运行 `tool.run`。
-2. **图片发送删除**：旧 `whale.sendImage`（`legacy/plugin.js:421`）无对应能力；`delivery:"image"` 现在返回 `unsupported_delivery`，不会假装成功。
-3. **投递回执查询删除**：旧 `whale.delivery(id)`（`legacy/plugin.js:469`）与 `action=status` 无对应；`message.send@1` 只返回 `{id,status:"queued",confirmed:false}`。新 `status` 返回明确不支持。
-4. **联系人接口替换**：旧 `/api/wechat/contacts`（`legacy/plugin.js:236`）改为 `contacts.list@1`；字段 `wxid/name/remark/label/isGroup` 可用。联系人缓存缺失时返回空列表，不再有 `contacts_unavailable` 错误语义，因此"找不到"会走 `target_not_found`/候选分支。
-5. **语音语义改变**：旧 `sendVoice` 要求微信与目标会话前台；新 `delivery:"voice"` 只是把"发语音"的意图交给宿主语音通道，是否 TTS/前台由宿主决定，插件不再承诺。
-6. **app.start/app.stop 删除**：没有启停回调；停用后没有"恢复/清理"逻辑，也不需要（relay 已删）。
-7. **宿主配置/token 读取删除**：不再读 `config.json` 的 `server.port`、`gateway.wechat.inboundToken`；`port/bind` 等 relay 设置没有对应字段。
-8. **queued 语义**：旧版也强调 queued≠送达；新版连 `status` 都没有，用户可见的"查回执"功能缺失。
-9. **多行换行**：旧版默认把 `\n` 换成 VT 以绕过旧 bg_sender；新发送队列未验证。本迁移默认原样发送，保留 `keepNewline:false` 作为可选压缩单行开关（未验证）。
+```json
+{
+  "keepNewline": false,
+  "relayEnabled": true,
+  "relayBind": "0.0.0.0",
+  "relayPort": 8790
+}
+```
 
-## 创作与适配参考
+## 与旧版的实际差异
 
-- `host.call(名称, 输入对象)` 的声明与调用见 [Node 指南](../../docs/node-plugins.md)。本插件使用 `contacts.list@1` 与 `message.send@1`；完整输入输出以根 `protocol.json` 的 calls/schemas 为准。
-- `task.tick@1`、设置 schema 和等级选择见 [作者指南](../../docs/authoring.md)，不要沿用其他调用上下文。
-- 新版本以 [适配检查](../../docs/adaptation.md) 逐项验证行为，使用 [投稿指南](../../docs/submission.md) 的单次打包自检。`queued` 只表示队列受理，不是实际送达。
+- 回执字段改为宿主统一状态：`queued/sending/done/failed/canceled/unconfirmed/unknown`，不再复用旧 `whale.delivery` 的原始状态名。
+- 图片复制后由宿主附件发送器处理，必须启用宿主的实验性表情包/附件能力；旧版也依赖该功能开启。
+- 受管 relay 只转发到本机现有 `/api/*`，不读取旧 `relay.config.json`，不再暴露宿主 token 给插件。
+- 语音仍要求微信主窗和目标会话满足宿主语音发送器条件；插件的 `confirmed` 不是“对方已经听到”的证明。
+
+## 验证
+
+`node plugins/xmding/tests/worker.test.js` 覆盖文字、语音、图片、回执、目标歧义和 app.start/app.stop relay；宿主侧 `tests/plugin-relay-manager.test.js` 覆盖 token、路径限制与撤权关闭。

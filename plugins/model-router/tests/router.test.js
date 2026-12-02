@@ -17,9 +17,9 @@ function input(text, message = {}) {
 
 function setup(t, settings = {}, response = () => completion('轻量回复'), signal = new AbortController().signal) {
   const fetch = t.mock.method(globalThis, 'fetch', response);
-  const host = { call: t.mock.fn(async () => ({ text: '主模型回复' })) };
+  const host = { call: t.mock.fn(async () => ({ action: 'pass' })) };
   return { fetch, host, signal, settings: {
-    lightRouting: true, channel: 'DeepSeek', deepseek: { apiKey: 'test-deepseek' }, ...settings,
+    routingPolicy: 'conservative', lightRouting: true, channel: 'DeepSeek', deepseek: { apiKey: 'test-deepseek' }, ...settings,
   } };
 }
 
@@ -85,7 +85,7 @@ test('每个下拉项可生成对应接口请求，包含本机免鉴权与自�
   const ctx = setup(t);
   for (const [channel, [id, url]] of Object.entries(cases)) {
     assert.ok(manifest.settingsSchema.properties[id]);
-    ctx.settings = { lightRouting: true, channel, [id]: {
+    ctx.settings = { routingPolicy: 'conservative', lightRouting: true, channel, [id]: {
       apiKey: id === 'ollama' ? '' : 'test-' + id,
       ...(id === 'custom' ? { baseUrl: url, model: 'my-model' } : {}),
     } };
@@ -98,53 +98,52 @@ test('每个下拉项可生成对应接口请求，包含本机免鉴权与自�
   assert.equal(ctx.host.call.mock.callCount(), 0);
 });
 
-test('复杂消息、关掉分流或配置无效时只走主模型，完整保留宿主输入', async t => {
+test('复杂消息、关掉分流或配置无效时明确放行，不另调模型', async t => {
   const ctx = setup(t);
   const message = input('比较 PostgreSQL 和 MySQL 的索引实现');
-  assert.deepEqual(await generate(message, ctx), { text: '主模型回复' });
-  assert.deepEqual(ctx.host.call.mock.calls[0].arguments,
-    ['model.complete@1', { system: message.system, turns: message.turns }]);
+  assert.deepEqual(await generate(message, ctx), { action: 'pass' });
+  assert.equal(ctx.host.call.mock.callCount(), 0);
   ctx.settings.channel = '自定义';
   for (const baseUrl of ['http://cloud.test/v1', 'http://localhost:8787/v1', 'https://user:pass@example.test/v1',
     'https://example.test/v1?key=data', 'http://localhost:9876/api/plugins/run']) {
     ctx.settings.custom = { baseUrl, model: 'model', apiKey: 'value' };
-    assert.equal((await generate(input('谢谢'), ctx)).text, '主模型回复');
+    assert.equal((await generate(input('谢谢'), ctx)).action, 'pass');
   }
   ctx.settings.channel = 'Gemini';
-  assert.equal((await generate(input('你好'), ctx)).text, '主模型回复');
-  ctx.settings = { enabled: true, channels: [{ id: 'deepseek', apiKey: 'legacy' }] };
+  assert.equal((await generate(input('你好'), ctx)).action, 'pass');
+  ctx.settings = { enabled: false, channels: [{ id: 'deepseek', apiKey: 'legacy' }] };
   assert.equal(preview({ text: '你好' }, ctx).reason, 'routing_disabled');
-  assert.equal((await generate(input('你好'), ctx)).text, '主模型回复');
+  assert.equal((await generate(input('你好'), ctx)).action, 'pass');
   assert.equal(ctx.fetch.mock.callCount(), 0);
 });
 
-test('429、空回复、无效 JSON、网络错误及过长回复各只调用一次主模型', async t => {
+test('429、空回复、无效 JSON、网络错误及过长回复明确放行且不自行调用主模型', async t => {
   const responses = [
     () => Response.json({}, { status: 429 }), () => completion(''), () => new Response('invalid-json'),
     () => { throw Error('network'); }, () => completion('x'.repeat(270000)),
   ];
   const ctx = setup(t, {}, () => responses.shift()());
   for (let index = 1; index <= 5; index++) {
-    assert.deepEqual(await generate(input('谢谢'), ctx), { text: '主模型回复' });
+    assert.deepEqual(await generate(input('谢谢'), ctx), { action: 'pass' });
     assert.equal(ctx.fetch.mock.callCount(), index);
-    assert.equal(ctx.host.call.mock.callCount(), index);
+    assert.equal(ctx.host.call.mock.callCount(), 0);
   }
 });
 
-test('轻量请求超时后回主模型；宿主取消则不继续调用主模型', async t => {
+test('轻量请求超时后放行；宿主取消则不继续调用主模型', async t => {
   const abort = new AbortController();
   let start;
   const ctx = setup(t, { lightTimeoutMs: 1000 }, (_url, options) => new Promise((resolve, reject) => {
     options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true });
     start?.();
   }), abort.signal);
-  assert.deepEqual(await generate(input('早安'), ctx), { text: '主模型回复' });
+  assert.deepEqual(await generate(input('早安'), ctx), { action: 'pass' });
   const started = new Promise(resolve => { start = resolve; });
   const cancelled = generate(input('早安'), ctx);
   await started;
   abort.abort();
   await assert.rejects(cancelled, { name: 'AbortError' });
-  assert.equal(ctx.host.call.mock.callCount(), 1);
+  assert.equal(ctx.host.call.mock.callCount(), 0);
 });
 
 test('渠道明确拒绝内容时返回审核提示，避免再次发起生成', async t => {

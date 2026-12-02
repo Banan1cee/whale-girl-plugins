@@ -2,12 +2,12 @@
 /**
  * 鲸鲸随手记 · notes · whale-plugin/1（4 级 Node）—— 迁移稿
  *
- * 旧 Api 4 hooks['chat.generate'] → providers['chat.generate@1']（replace）。
+ * 旧 Api 4 hooks['chat.generate'] → providers['chat.generate@1']（route）。
  * 旧实现依赖 input.state、input.whale.paths.pluginData、whale.sendText，新协议都没有：
  *   - 删除候选改存插件数据目录 state.json；
  *   - 数据目录 = process.cwd()（4 级 worker 的 cwd，需读宿主运行时源码才知道）；
  *   - 补发改 host.call('message.send@1')（排队语义）；
- *   - 非命令消息无法再返回 {} 交还宿主，改为 host.call('model.complete@1') 回退。
+ *   - 非命令消息用严格 {action:'pass'} 交还宿主原生成。
  */
 
 const fs = require('node:fs');
@@ -136,7 +136,7 @@ function noteDir(cfg) {
   const configured = str(cfg && cfg.noteDir).trim();
   const base = dataDir();
   if (!configured) return path.join(base, 'note');
-  if (/^([A-Za-z]:[\\/]|[\\/])/.test(configured)) return path.join(base, 'note');
+  if (/^([A-Za-z]:[\\/]|[\\/])/.test(configured)) return path.resolve(configured);
   return path.join(base, configured);
 }
 
@@ -554,19 +554,9 @@ async function pushRemaining(segments, input, cfg, ctx) {
   return queued;
 }
 
-/** 非命令消息：新 replace 模式没有「交还宿主」，用原模型补一条。 */
-async function hostReply(input, ctx) {
-  try {
-    const result = await ctx.host.call('model.complete@1', {
-      system: str(input.system),
-      turns: Array.isArray(input.turns) ? input.turns : [],
-    });
-    return { text: sanitize(str(result && result.text)) };
-  } catch (error) {
-    // 原模型失败也不能把整轮变成 plugin_error；给一句可解释的短期回复。
-    const code = String((error && error.code) || 'model_unavailable').slice(0, 40);
-    return { text: '原模型暂时不可用（' + code + '），这条先没回上，稍后再试。' };
-  }
+/** 非命令消息：route pass 交还宿主，不额外调用模型。 */
+async function hostReply() {
+  return { action: 'pass' };
 }
 
 /* 命令 */

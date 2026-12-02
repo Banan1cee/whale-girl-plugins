@@ -13,7 +13,7 @@ const path = require("node:path");
 
 const DEFAULTS = {
   minIntervalMinutes: 25, maxIntervalMinutes: 300, maxPerDay: 5,
-  bootSilentMinutes: 30, maxChars: 60, dryRun: false,
+  bootSilentMinutes: 30, maxChars: 60, dryRun: false, inheritOfficial: true, useDiary: true,
 };
 
 const STATE_NAME = "care-plus-state.json";
@@ -47,6 +47,8 @@ function settingsOf(raw) {
     bootSilentMinutes: intIn(s.bootSilentMinutes, DEFAULTS.bootSilentMinutes, 0, 1440),
     maxChars: intIn(s.maxChars, DEFAULTS.maxChars, 12, 200),
     dryRun: s.dryRun === true,
+    inheritOfficial: s.inheritOfficial !== false,
+    useDiary: s.useDiary !== false,
   };
 }
 function minutesOf(text) {
@@ -313,41 +315,59 @@ async function recent(host, chatId) {
   return Array.isArray(out && out.messages) ? out.messages : [];
 }
 
-function systemPrompt(persona) {
+function systemPrompt(persona, diary) {
+  const identity = [
+    persona.name ? "你叫" + persona.name + "。" : "",
+    persona.age ? "你 " + persona.age + " 岁。" : "",
+    persona.job ? "你的职业是" + persona.job + "。" : "",
+    persona.appearance ? "外貌：" + persona.appearance : "",
+    persona.personality ? "性格：" + persona.personality : "",
+    persona.background ? "背景：" + persona.background : "",
+    persona.customPrompt ? "补充人设：" + persona.customPrompt : "",
+  ].filter(Boolean);
   return [
     "你在主动找人说话（不是回复用户）。只输出一句自然的中文短句。",
     "禁止编造动作、场景、系统状态；不要汇报你做了什么；不要重复最近说过的话。",
-    "人设：名字 " + (persona.name || "鲸鲸") + "；语气 " + (persona.tone || "自然") + "；风格 " + (persona.style || "简短") + "。",
+    identity.length ? identity.join("\n") : "人设：名字 " + (persona.name || "鲸鲸") + "。",
+    "语气 " + (persona.tone || "自然") + "；风格 " + (persona.style || "简短") + "。",
+    diary ? "你最近写下的日记：" + String(diary).slice(0, 1200) : "",
   ].join("\n");
 }
 
 // model.complete@1 的 turns 只接受 {role,content}，多传 text 会被 additionalProperties:false 拒绝。
-function completionInput(persona, messages, maxChars) {
+function completionInput(persona, messages, maxChars, diary) {
   const turns = messages.slice(-6).map((m) => ({
     role: messageRole(m) === "assistant" ? "assistant" : "user",
     content: messageText(m).slice(0, 300),
   }));
   turns.push({ role: "user", content: "现在写一句主动开口的话。" });
   return {
-    system: systemPrompt(persona),
+    system: systemPrompt(persona, diary),
     turns: turns,
     maxTokens: Math.min(32000, Math.max(1, Math.trunc(Number(maxChars) || DEFAULTS.maxChars) * 4)),
   };
 }
 
-async function compose(host, chatId, settings, persona) {
+async function compose(host, chatId, settings, persona, target) {
   const messages = await recent(host, chatId);
-  const out = await host.call("model.complete@1", completionInput(persona, messages, settings.maxChars));
+  let diary = "";
+  if (settings.useDiary && target && target.kind === "master") {
+    try {
+      const latest = await host.call("diary.read@1", { day: "latest" });
+      if (latest && latest.found) diary = String(latest.text || "").slice(-1200);
+    } catch { /* 没有日记时继续使用人设和聊天上下文 */ }
+  }
+  const out = await host.call("model.complete@1", completionInput(persona, messages, settings.maxChars, diary));
   const text = String((out && out.text) || "").replace(/\s+/g, " ").trim().slice(0, settings.maxChars);
   if (!text) throw Object.assign(new Error("模型没有返回内容"), { code: "empty_completion" });
   return { text: text, messages: messages };
 }
 
-async function candidates(host, chatId, settings, persona, count) {
-  const first = await compose(host, chatId, settings, persona);
+async function candidates(host, chatId, settings, persona, count, target) {
+  const first = await compose(host, chatId, settings, persona, target);
   const lines = [first.text];
   for (let i = 1; i < count; i += 1) {
-    try { lines.push((await compose(host, chatId, settings, persona)).text); } catch (error) { break; }
+    try { lines.push((await compose(host, chatId, settings, persona, target)).text); } catch (error) { break; }
   }
   const recentAssistant = first.messages.filter((m) => messageRole(m) === "assistant").map(messageText);
   return lines
@@ -385,9 +405,16 @@ async function captureCareAdvice(host, settings, state, now) {
   } catch { /* 建议能力失败时只使用插件配置目标 */ }
 }
 
-async function dueTargets(host, settings, now, persona, state) {
+async function dueTargets(host, settings, now, persona, state, official) {
   const targets = [];
-  for (const chatId of settings.targets) {
+  const source = settings.targets.length
+    ? settings.targets.map((chatId) => ({ wxid: chatId, name: chatId, kind: "other", isGroup: /@chatroom$/i.test(chatId) }))
+    : Array.isArray(official && official.targets) ? official.targets : [];
+  const every = Number(official && official.everyMinutes) || 0;
+  const jitter = Number(official && official.jitterMinutes) || 0;
+  const span = every > 0 ? [Math.max(1, every - jitter), Math.max(1, every + jitter)] : null;
+  for (const item of source) {
+    const chatId = String(item && item.wxid || "").trim();
     if (!chatId || chatId.length > 120) continue;
     const messages = await recent(host, chatId);
     const lastUser = messages.filter((m) => messageRole(m) !== "assistant" && messageText(m)).map(messageTime).sort((a, b) => b - a)[0] || 0;
@@ -395,9 +422,13 @@ async function dueTargets(host, settings, now, persona, state) {
     if (!session.nextAt) session.nextAt = now + 0;
     if (now < session.nextAt) continue;
     const since = lastUser ? now - lastUser : Infinity;
-    const gapMinutes = settings.minIntervalMinutes + Math.floor(Math.random() * Math.max(1, settings.maxIntervalMinutes - settings.minIntervalMinutes));
+    const min = span ? span[0] : settings.minIntervalMinutes;
+    const max = span ? span[1] : settings.maxIntervalMinutes;
+    const gapMinutes = min + Math.floor(Math.random() * Math.max(1, max - min));
     if (since < gapMinutes * 60000) continue;
-    targets.push({ chatId: chatId, sinceMinutes: Math.floor(since / 60000), gapMinutes: gapMinutes, session: session });
+    targets.push({ chatId: chatId, name: String(item.name || chatId).slice(0, 80),
+      kind: item.kind || "other", isGroup: item.isGroup === true,
+      sinceMinutes: Math.floor(since / 60000), gapMinutes: gapMinutes, session: session });
   }
   if (!targets.length && state.adviceTarget && now - state.adviceTarget.at <= 60 * 60 * 1000) {
     const session = sessionOf(state, state.adviceTarget.wxid, now);
@@ -423,6 +454,8 @@ async function runTick(host, input, context) {
   try {
     throwIfAborted(signal);
     const state = readState();
+    const official = settings.inheritOfficial ? await host.call("care.context@1", {}) : null;
+    throwIfAborted(signal);
     if (settings.dryRun || state.takeoverPaused) {
       try { await setOfficialCareLease(host, "release"); }
       catch (error) { throwIfAborted(signal); throw error; }
@@ -432,7 +465,12 @@ async function runTick(host, input, context) {
       try { await setOfficialCareLease(host, "disable"); }
       catch (error) { throwIfAborted(signal); throw error; }
     }
-    if (settings.maxPerDay === 0) return { ok: true, action: "tick", skipped: "daily_limit_zero" };
+    const maxPerDay = settings.inheritOfficial && official
+      ? Math.max(0, Number(official.maxPerDay) || 0) : settings.maxPerDay;
+    if (settings.inheritOfficial && official && official.enabled === false) {
+      return { ok: true, action: "tick", skipped: "official_care_disabled" };
+    }
+    if (maxPerDay === 0) return { ok: true, action: "tick", skipped: "daily_limit_zero" };
     if (state.takeoverPaused) return { ok: true, action: "tick", skipped: "official_care_restored" };
     // 宿主重启检测：两次 tick 间隔过大（或首次）就重新计启动静默；否则持久化后静默只生效一次。
     const restarted = !state.lastTickAt || now - state.lastTickAt > Math.max(settings.bootSilentMinutes * 60000, RESTART_GAP_MS);
@@ -444,14 +482,18 @@ async function runTick(host, input, context) {
     persistState(state, now);
     if (now - state.firstSeenAt < settings.bootSilentMinutes * 60000) return { ok: true, action: "tick", skipped: "boot_silent" };
     const minutes = new Date(now).getHours() * 60 + new Date(now).getMinutes();
-    if (!inWindows(minutes, parseWindows(settings.windows))) return { ok: true, action: "tick", skipped: "outside_window" };
-    if (state.sentToday >= settings.maxPerDay) return { ok: true, action: "tick", skipped: "daily_limit" };
+    const windows = settings.inheritOfficial && official && official.windows.length
+      ? official.windows : settings.windows;
+    if (!inWindows(minutes, parseWindows(Array.isArray(windows) ? windows : String(windows || "").split(/[\s,，;；]+/)))) {
+      return { ok: true, action: "tick", skipped: "outside_window" };
+    }
+    if (state.sentToday >= maxPerDay) return { ok: true, action: "tick", skipped: "daily_limit" };
     const persona = await host.call("persona.read@1", {});
     throwIfAborted(signal);
-    const targets = await dueTargets(host, settings, now, persona, state);
+    const targets = await dueTargets(host, settings, now, persona, state, official);
     if (!targets.length) return { ok: true, action: "tick", skipped: "no_due_target" };
     const target = targets.sort((a, b) => (b.sinceMinutes || 0) - (a.sinceMinutes || 0))[0];
-    const ranked = await candidates(host, target.chatId, settings, persona, 3);
+    const ranked = await candidates(host, target.chatId, settings, persona, 3, target);
     throwIfAborted(signal);
     const best = ranked[0];
     if (!best) return { ok: true, action: "tick", skipped: "no_candidate" };
@@ -467,7 +509,7 @@ async function runTick(host, input, context) {
       persistState(state, now);
       return { ok: true, action: "tick", dryRun: true, chatId: target.chatId, text: best.line, candidates: ranked.map((r) => r.line) };
     }
-    if (state.sentToday >= settings.maxPerDay) return { ok: true, action: "tick", skipped: "daily_limit" };
+    if (state.sentToday >= maxPerDay) return { ok: true, action: "tick", skipped: "daily_limit" };
     const reservation = reserveSharedSend(target.chatId, now);
     if (!reservation) return { ok: true, action: "tick", skipped: "shared_recent" };
     let sent;

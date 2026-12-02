@@ -4,19 +4,34 @@
   "id": "breezeblue-sing",
   "name": "Breezeblue 翻唱（本地发送器版，新协议）",
   "author": "RacOrange",
-  "version": "2.1.0",
+  "version": "2.1.2",
   "minAppVersion": "4.3.0",
   "description": "保留点歌落单、副歌渲染、队列轮询与受控原音频语音发送；聊天内点歌只在宿主已决定回复时触发，原音频由宿主配置的 cover.dataRoot 授权根安全解析。",
   "entry": "plugin.js",
   "runtime": "node-full",
   "provides": {
-    "chat.pre_reply@1": { "mode": "gate", "scope": "all" },
-    "task.tick@1": { "mode": "schedule", "scope": "all", "intervalSeconds": 10 },
-    "tool.run@1": { "mode": "tool", "scope": "manual" }
+    "chat.pre_reply@1": {
+      "mode": "gate",
+      "scope": "all"
+    },
+    "task.tick@1": {
+      "mode": "schedule",
+      "scope": "all",
+      "intervalSeconds": 10
+    },
+    "tool.run@1": {
+      "mode": "tool",
+      "scope": "manual"
+    }
   },
   "calls": [
     "message.send@1",
-    "message.sendCover@1"
+    "message.sendCover@1",
+    "process.start@1",
+    "process.status@1",
+    "process.cancel@1",
+    "message.status@1",
+    "voice.settings@1"
   ],
   "settingsSchema": {
     "type": "object",
@@ -47,7 +62,9 @@
       },
       "engine": {
         "type": "string",
-        "enum": ["seedvc"],
+        "enum": [
+          "seedvc"
+        ],
         "title": "引擎",
         "description": "翻唱引擎；当前迁移版只支持 seedvc（旧 rvc 订单不会处理）。"
       },
@@ -73,4 +90,3 @@
   },
   "executionTimeoutMs": 20000
 }
-

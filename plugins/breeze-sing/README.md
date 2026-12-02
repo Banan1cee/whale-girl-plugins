@@ -95,7 +95,7 @@
 
 ## 验证记录
 
-- `node scripts/package.js plugins/breeze-sing`：生成 `packages/breeze-sing-1.1.0.zip`。
+- `node scripts/package.js plugins/breeze-sing`：生成 `packages/breeze-sing-1.1.1.zip`。
 - `node scripts/plugin-cli.js validate plugins/breeze-sing` / `test`：通过（静态，不执行）。
 - `python validate.py --root . --json`：在生成 `index-v5.json` 的镜像根上通过；详见迁移报告。
 - 未 GUI 试装、未运行 cover/seed-vc/ffmpeg、未联网。
