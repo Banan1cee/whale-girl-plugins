@@ -2,11 +2,11 @@
   "version": "1.0.2",
   "host": {
     "repo": "https://github.com/Banan1cee/whale_girl",
-    "commit": "working-tree",
+    "commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
     "path": "src/services/pluginProtocolRegistry.json",
     "sha256": "7bc8898a81a62136c23d01f519f582daa6ee3d26a8678b4ffe50b54e18723990",
     "copiedAt": "2026-12-02",
-    "commitNote": "Synced to local host interface expansion: 4-level Node agent tools may use approved host calls and data access; added message.sendImage@1."
+    "commitNote": "Synced to host merge 50e4142: 4-level Node agent tools may use approved host calls/dataAccess; added message.sendImage@1."
   },
   "marketCommit": "fb2331672241383c4769e9c616c21f252c99e485",
   "upstream": [
@@ -55,7 +55,7 @@
     },
     {
       "file": "protocol.json",
-      "sha256": "b52d53f296caeeb37ff8c562f70d3e3dd1ca57facf92e746627e20a9ed34e049"
+      "sha256": "899976b0cc31755b5f9d7a201bd3a0a580d7c640b83af654db5ce2056cc239cc"
     },
     {
       "file": "docs/submission.md",
@@ -132,7 +132,7 @@
     "assets/templates/scheduled-task/plugin.js": "432a36206c676d24cb797f790569893539c4f0365568aed848604ec64eccd729",
     "assets/templates/scheduled-task/plugin.json": "d812b6af0d9596a17d8d421ac8f9a339d49729883cdf3ca2f9139e53510d51ff",
     "assets/templates/scheduled-task/test.js": "2daa4d74c3c49a32ecb54cebaecdc4ca52fae2a7092853d4d4d8b3258d8444ed",
-    "protocol.json": "b52d53f296caeeb37ff8c562f70d3e3dd1ca57facf92e746627e20a9ed34e049",
+    "protocol.json": "899976b0cc31755b5f9d7a201bd3a0a580d7c640b83af654db5ce2056cc239cc",
     "references/agent-tools.md": "aa8eadb6124352e506b6afc3edb7ce69e8d89d15c253538fda593680bb28447d",
     "references/market.md": "1a8274fe50d3a2956d4ccb66966afa3b220dc22b20eb818d21094290fea2432f",
     "references/protocol.md": "bf13f839da6efaf48029ea73b3d7f796d9ae98257a3eb541877cf5b582963feb",
@@ -144,7 +144,7 @@
     "scripts/lib/market-validate.py": "a3e55af10353d072c56242417a286ca29ff5c2bd8309da7c84891eee3611cc10",
     "scripts/lib/pluginProtocol.js": "baa6473cdba3fff01bbef22ece89a72d5771a99d2623a15fc7f60484eb891091",
     "scripts/lib/pluginProtocolRegistry.json": "7bc8898a81a62136c23d01f519f582daa6ee3d26a8678b4ffe50b54e18723990",
-    "scripts/lib/protocol.json": "b52d53f296caeeb37ff8c562f70d3e3dd1ca57facf92e746627e20a9ed34e049",
+    "scripts/lib/protocol.json": "899976b0cc31755b5f9d7a201bd3a0a580d7c640b83af654db5ce2056cc239cc",
     "scripts/lib/unifiedWasm.js": "e260492054462a4ebad784a52c639af2b7b10fdcb315547ff20e9a7336cf044a",
     "scripts/market-check.py": "5d0732a841b205522d5b160efe41ef32dd45275eadffe80f705f24cf0aec788c",
     "scripts/select-level.js": "1ef779e2793457fbc9a83ec8a74d0b2f15ec1512e3f87150469d49f6cdf76bc9",

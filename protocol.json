@@ -1,11 +1,11 @@
 {
   "_source": {
     "repo": "https://github.com/Banan1cee/whale_girl",
-    "commit": "working-tree",
+    "commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
     "path": "src/services/pluginProtocolRegistry.json",
     "sha256": "7bc8898a81a62136c23d01f519f582daa6ee3d26a8678b4ffe50b54e18723990",
     "copiedAt": "2026-12-02",
-    "commitNote": "Synced to local host interface expansion: 4-level Node agent tools may use approved host calls and data access; added message.sendImage@1."
+    "commitNote": "Synced to host merge 50e4142: 4-level Node agent tools may use approved host calls/dataAccess; added message.sendImage@1."
   },
   "registry": {
     "format": "whale-plugin/1",
