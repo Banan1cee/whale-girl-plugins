@@ -76,6 +76,16 @@ function featureHost(pluginId, state, options = {}) {
         return { features: ['proactiveCare', 'careGroups', 'careOthers'].map(key => featureValue(state, key)) };
       }
       if (name === 'persona.read@1') return { name: '鲸鲸', ownerName: '主人', tone: '自然', style: '简短' };
+      if (name === 'care.context@1') {
+        return {
+          enabled: true,
+          targets: [],
+          windows: [],
+          everyMinutes: 0,
+          jitterMinutes: 0,
+          maxPerDay: 6,
+        };
+      }
       if (name === 'memory.recent@1') {
         const chatId = String(input && input.chatId || '');
         return { messages: [{ role: 'user', text: '旧消息-' + chatId, ts: NOW - 3 * 60 * 60 * 1000 }] };
