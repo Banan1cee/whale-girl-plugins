@@ -58,12 +58,13 @@
     "src/services/unifiedPluginRuntime.js": "32b1e0079774ff24914608af0be40b57487e01ccb220874a6be1e8ec3efc048c",
     "src/services/unifiedPluginWorker.js": "a731667ef2b04cab7efd58792d2d26b23f8218dd1878d3bb5297688574ee5463",
     "src/services/unifiedWasm.js": "310efc7c79f9a477835494126dde17ac29e61c44b9ab950c9b484fd53a4a4a4c",
-    "src/services/unifiedWasmWorker.js": "6a6e609d6c18e78434cd026b2fedc31967c567a1a253e786ac7c22986f6f94f3"
+    "src/services/unifiedWasmWorker.js": "6a6e609d6c18e78434cd026b2fedc31967c567a1a253e786ac7c22986f6f94f3",
+    "src/services/pluginProcessManager.js": "1cf0640076d557e5020d6d14c48cdd8e44c8e2d645df02b41f64e88349c2ce04"
   },
   "harness": {
     "state": "verified",
     "adapter": "security/harness/run.cjs",
-    "adapter_sha256": "5dfe5302efe7c3c48641bb9c60f6fdb2244dfebbe7d18973f614c2ff24ea9acc",
+    "adapter_sha256": "525b6676dee3953ffb539e17545d3c7c4c11c027c37a08356b2047e49a0ea320",
     "required_files": [
       "src/services/capabilitySchema.js",
       "src/services/isolatedRunner.js",
@@ -77,7 +78,7 @@
       "src/services/unifiedWasmWorker.js"
     ],
     "reason": "Fixed-image verification passed for all 20 executable entries against host merge e91a7e4, including addressing-guard and gengwiki-companion; see security/verification/2026-12-02-fixed-image-e91a7e4.json.",
-    "verified_at": "2026-12-02T13:09:45.660Z",
+    "verified_at": "2026-12-02T13:17:41.165Z",
     "verified_by": "Local Docker Desktop linux/amd64; repository maintenance verification"
   },
   "verification": {
