@@ -6,8 +6,9 @@ const skill=path.join(temp,'installed-skill');fs.cpSync(source,skill,{recursive:
 const cli=path.join(skill,'scripts/author.js');let checks=0;
 function run(file,args=[],ok=true){const r=cp.spawnSync(process.execPath,[file,...args],{encoding:'utf8',cwd:temp,timeout:15000});assert.equal(r.status===0,ok,`${file} ${args.join(' ')}\n${r.stdout}\n${r.stderr}`);checks++;return r;}
 const select=require(path.join(skill,'scripts/select-level')).select;
-for(const [spec,level] of [[{kind:'theme'},0],[{kind:'integer-tool'},1],[{kind:'text-tool'},2],[{kind:'agent-tool'},2],[{kind:'chat',providers:['chat.prompt@1']},3],[{kind:'chat',providers:['chat.pre_reply@1']},3],[{kind:'text-tool',systemNeeds:['network']},4],[{kind:'text-tool',calls:['status.read@1']},4]]){assert.equal(select(spec).level,level);checks++;}
+for(const [spec,level] of [[{kind:'theme'},0],[{kind:'integer-tool'},1],[{kind:'text-tool'},2],[{kind:'agent-tool'},2],[{kind:'agent-tool-node',systemNeeds:['network']},4],[{kind:'chat',providers:['chat.prompt@1']},3],[{kind:'chat',providers:['chat.pre_reply@1']},3],[{kind:'text-tool',systemNeeds:['network']},4],[{kind:'text-tool',calls:['status.read@1']},4]]){assert.equal(select(spec).level,level);checks++;}
 assert.deepEqual(select({kind:'agent-tool'}).required.providers,['agent.tool@1']);assert.throws(()=>select({kind:'agent-tool',systemNeeds:['network']}));checks+=2;
+assert.deepEqual(select({kind:'agent-tool-node',systemNeeds:['network']}).required.providers,['agent.tool@1']);assert.throws(()=>select({kind:'agent-tool-node',calls:['status.read@1']}));checks+=2;
 assert.equal(select({kind:'text-tool',unsupportedNeeds:['custom launcher sidebar']}).needsSourceInvestigation,true);
 assert.equal(select({kind:'text-tool',calls:['message.submit@1']}).needsSourceInvestigation,true);
 const optional=select({kind:'text-tool',optional:{systemNeeds:['network']}});assert.equal(optional.level,2);assert.equal(optional.withOptional.level,4);assert.equal(optional.optionalTradeoff,true);
@@ -35,6 +36,13 @@ assert.equal(agentManifest.provides['agent.tool@1'].scope,'agent');assert.equal(
 function badAgent(change){fs.writeFileSync(agentManifestPath,JSON.stringify(change));run(cli,['validate',agentProject],false);run(cli,['market-check',agentProject],false);fs.writeFileSync(agentManifestPath,agentOriginal);}
 badAgent({...agentManifest,calls:['status.read@1']});badAgent({...agentManifest,dataAccess:['chat.history']});badAgent({...agentManifest,compat:'api3'});
 const agentZip=path.join(temp,'agent-tool.zip');run(cli,['pack',agentProject,'--out',agentZip]);run(cli,['validate',agentZip]);
+const nodeAgentProject=path.join(temp,'agent-tool-node-sample');
+const nodeAgentInit=JSON.parse(run(cli,['init',nodeAgentProject,'agent-tool-node']).stdout);assert.equal(nodeAgentInit.level,4);assert.equal(nodeAgentInit.kind,'agent-tool-node');checks+=2;
+run(path.join(nodeAgentProject,'test.js'));
+for(const command of ['validate','test','market-check'])run(cli,[command,nodeAgentProject]);
+const nodeAgentManifest=JSON.parse(fs.readFileSync(path.join(nodeAgentProject,'plugin.json'),'utf8'));
+assert.equal(nodeAgentManifest.provides['agent.tool@1'].scope,'agent');assert.equal(nodeAgentManifest.calls.length,0);assert.equal(nodeAgentManifest.settingsSchema.properties.allowAgentQueries.type,'boolean');checks+=3;
+const nodeAgentZip=path.join(temp,'agent-tool-node.zip');run(cli,['pack',nodeAgentProject,'--out',nodeAgentZip]);run(cli,['validate',nodeAgentZip]);
 const donationProject=path.join(temp,'level-1'),donationMarketFile=path.join(donationProject,'market.json');
 const donationMarketOriginal=fs.readFileSync(donationMarketFile),donationMarket=JSON.parse(donationMarketOriginal);
 donationMarket.donation={afdian:'https://afdian.com/a/test-author'};fs.writeFileSync(donationMarketFile,JSON.stringify(donationMarket));

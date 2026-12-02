@@ -70,11 +70,11 @@ exports.providers = {
 | 替换或增强检索 | `chat.search@1` | `replace` 或 `enhance` / `all` | 4 |
 | 定时运行 | `task.tick@1` | `schedule` / `all`，另填 `intervalSeconds` | 4 |
 | 启停与提交结果观察 | `app.start@1`、`app.stop@1`、`chat.dispatched@1` | `observe` / `all` | 4 |
-| 只读 Agent 工具 | `agent.tool@1` | `tool` / `agent` | 2 |
+| Agent 查询工具 | `agent.tool@1` | `tool` / `agent` | 2、4 |
 
 完整输入输出见 `registry.schemas`，表格只用于选型。声明一个扩展点不会自动补出其实现或额外权限。`observe` 的返回值不能用来修改宿主；`chat.dispatched@1` 也不是微信送达证明。
 
-### 2 级只读 Agent 工具
+### 2 级只读与 4 级联网 Agent 工具
 
 2 级受限 Wasm 与 4 级 Node 插件可以让聊天模型调用查询工具：`provides` 声明 `agent.tool@1`（`mode: "tool"`、`scope: "agent"`），清单再写 `agentTools`：
 
