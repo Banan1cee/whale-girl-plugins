@@ -2,9 +2,9 @@
   "format": "whale-plugin-runtime-pin/1",
   "purpose": "Pinned host runtime used only by the credential-less isolation job. Files are fetched read-only at this commit and verified by SHA-256 before use; the container adapter re-hashes them inside the image before running.",
   "repository": "Banan1cee/whale_girl",
-  "branch": "codex/gengwiki-official-plugin",
-  "commit": "2c34002f68d03670b74e54786b30f86fd0ad2ae7",
-  "commit_note": "Pinned candidate host runtime for the 4-level agent tool contract; fixed-image verification passed on 2026-12-02.",
+  "branch": "main",
+  "commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+  "commit_note": "Pinned host merge for expanded 4-level Node Agent calls/dataAccess and message.sendImage@1; fixed-image verification passed on 2026-12-02.",
   "protocol": "whale-plugin/1",
   "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
   "contract": {
@@ -32,7 +32,7 @@
       "chat.reply@1"
     ],
     "providerSetSha256": "2b0fd97155a025e43c351c055a4da2a2a4146327ee69c893f20184337da97e29",
-    "registrySha256": "5dbf021d2414660bde2a9396a0b5d3eb92cbada52e355445ca14a1d089d39312"
+    "registrySha256": "fcb9799face733691828fd982448b7d45259cc8bf60ab913c874036f9b64bfee"
   },
   "container": {
     "network": "none",
@@ -51,11 +51,11 @@
     "package.json": "9e41c8c5eacab46a3ee5e0307f5a91a0c4c4a654f3c8b439c6d8414bdbea363f",
     "src/services/capabilitySchema.js": "727877de992f7bc688786fea4a0e5c4d3e4b486ef670b249941a93c173797468",
     "src/services/isolatedRunner.js": "95954561ea49c1821e1259f3afd73dd23a5ceecbc4e92d976a0a31c423d70898",
-    "src/services/pluginProtocol.js": "0dd526c95b19eabecb221a5438eb3c641d18910b5210879eb77f43389ff6cc3d",
-    "src/services/pluginProtocolRegistry.json": "5dbf021d2414660bde2a9396a0b5d3eb92cbada52e355445ca14a1d089d39312",
+    "src/services/pluginProtocol.js": "7f6442a9e6a6b9c39d6516df1d314aec406c5c0ee0163d554127513e04269aa8",
+    "src/services/pluginProtocolRegistry.json": "fcb9799face733691828fd982448b7d45259cc8bf60ab913c874036f9b64bfee",
     "src/services/pluginTaskAuthorization.js": "47256af015d92612778748cb4c639b3349bcf563a34325ef09fdce8997d2b0bf",
     "src/services/unifiedCapabilityDispatcher.js": "128190fdd6e445d97f4da637e2b7aa6cebb4d13957e477d454f7ded2d894f115",
-    "src/services/unifiedPluginRuntime.js": "3f936a989de5c9fe579e4452d705c4b438bd7d42dd050d5c25744d1f431b28e2",
+    "src/services/unifiedPluginRuntime.js": "119c10ec94db721e324c0a9dacc3f74224ce9cd895b6a21507bc608da6e78a83",
     "src/services/unifiedPluginWorker.js": "a731667ef2b04cab7efd58792d2d26b23f8218dd1878d3bb5297688574ee5463",
     "src/services/unifiedWasm.js": "310efc7c79f9a477835494126dde17ac29e61c44b9ab950c9b484fd53a4a4a4c",
     "src/services/unifiedWasmWorker.js": "6a6e609d6c18e78434cd026b2fedc31967c567a1a253e786ac7c22986f6f94f3"
@@ -76,17 +76,17 @@
       "src/services/unifiedWasm.js",
       "src/services/unifiedWasmWorker.js"
     ],
-    "reason": "Fixed-image verification passed for all 18 executable entries, including gengwiki 1.0.0 and agent.tool@1; see security/verification/2026-12-02-fixed-image.json.",
-    "verified_at": "2026-12-02T08:58:49.199514Z",
+    "reason": "Fixed-image verification passed for all 18 executable entries against host merge 50e4142, including gengwiki 1.0.0; see security/verification/2026-12-02-fixed-image-50e4142.json.",
+    "verified_at": "2026-12-02T09:54:54.740Z",
     "verified_by": "Local Docker Desktop linux/amd64; repository maintenance verification"
   },
   "verification": {
-    "file_hashes": "sha256 of blob bytes at candidate host commit 2c34002f68d03670b74e54786b30f86fd0ad2ae7, read with git show; no runtime code was executed to produce the file hashes.",
+    "file_hashes": "sha256 of blob bytes at candidate host commit 50e4142f5ed04bd6ae9785f4d94515673b383048, read with git show; no runtime code was executed to produce the file hashes.",
     "image_digest": "fixed OCI digest; the gate refuses tag-only images and runs with --pull=never so it never downloads an unpinned image.",
-    "image_status": "Verified locally on 2026-12-02 against all 18 executable market entries, including gengwiki 1.0.0. The 2026-11-30 record belongs to the previous host commit.",
-    "source_binding": "Candidate host commit 2c34002f68d03670b74e54786b30f86fd0ad2ae7. The pinned registry has 14 providers, including agent.tool@1, and the 4-level agent policy.",
+    "image_status": "Verified locally on 2026-12-02 against all 18 executable market entries, including gengwiki 1.0.0.",
+    "source_binding": "50e4142f5ed04bd6ae9785f4d94515673b383048. The pinned registry has 64 host calls and the expanded 4-level agent policy.",
     "harness_result_binding": "One stdout line is HMAC-signed with a per-run stdin secret known to isolated.py and the adapter; the worker environment is a fixed minimal set. This binds output to one run and detects tampering/mixups, but it is not a complete adversarial isolation claim: candidate and adapter run under the same non-root uid. The host independently rechecks package/runtime hashes and revalidates every provider output schema (outputJson + outputSha256) from the pinned registry.",
     "does_not_prove": "A pass means the declared providers ran inside the constrained container with the pinned runtime. It is not an antivirus result and does not prove the plugin harmless.",
-    "bootstrap_record": "security/verification/2026-12-02-fixed-image.json"
+    "bootstrap_record": "security/verification/2026-12-02-fixed-image-50e4142.json"
   }
 }

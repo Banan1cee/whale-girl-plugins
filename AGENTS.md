@@ -11,7 +11,7 @@
 - `calls` 是宿主能力白名单：4 级只能声明 `protocol.json` 中 4 级 `calls` 列出的能力；1–3 级 `calls` 必须为空。
 - 3 级可在清单写 `dataAccess`（`chat.history` / `model.prompt`），且必须声明实际使用的 `chat.*` 提供者；1–2 级不得声明。
 - 0 级必须 `provides: {}`、`calls: []`，不得声明 `settingsSchema` / `dataAccess`，`minAppVersion` 不低于 4.3.0。
-- 2 级受限 Wasm 与 4 级 Node 可声明 Agent 查询工具：`provides` 加 `agent.tool@1`（`mode: "tool"`、`scope: "agent"`），清单再写 `agentTools`（1–4 个工具，每个含 `description` 与 `parameters`）；`calls` 必须为空，不得声明 `compat` / `dataAccess`。4 级还须在 `settingsSchema` 提供布尔 `allowAgentQueries`，默认关闭。规则见 `docs/authoring.md`。
+- 2 级受限 Wasm 与 4 级 Node 可声明 Agent 查询工具：`provides` 加 `agent.tool@1`（`mode: "tool"`、`scope: "agent"`），清单再写 `agentTools`（1–4 个工具，每个含 `description` 与 `parameters`）。2 级 `calls` 必须为空且不得声明 `dataAccess`；4 级可按插件授权声明 `calls` / `dataAccess`，但不得声明 `compat`，并须在 `settingsSchema` 提供布尔 `allowAgentQueries`，默认关闭。规则见 `docs/authoring.md`。
 - `protocol.json` 是宿主 `pluginProtocolRegistry.json` 的副本，`_source` 记录来源仓库、提交与 sha256；等级、能力、schema 与大小限制都以它为准，升级协议时重新复制并更新 `_source`。
 
 大小限制：清单 ≤32 KiB；1–3 级 Wasm ≤512 KiB；4 级 `plugin.js` ≤8 MiB；0 级 `theme.json` ≤64 KiB；安装包 ≤16 MiB。

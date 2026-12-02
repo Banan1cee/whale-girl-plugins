@@ -22,6 +22,14 @@ test('创作、适配、投稿与 Node 指南各有入口', () => {
   }
 });
 
+test('docs 下每篇长期文档都有 README 或 AGENTS 入口', () => {
+  for (const name of walk('docs')) {
+    const link = name.replace(/^docs\//, 'docs/');
+    assert.ok(read('README.md').includes(link) || read('AGENTS.md').includes(link),
+      `${name} 没有长期入口；一次性发布说明不要放进 docs/`);
+  }
+});
+
 test('全部现行及归档入口不再教授历史 API 投稿', () => {
   for (const name of docs.filter(name => name !== 'README.md')) {
     const text = read(name);

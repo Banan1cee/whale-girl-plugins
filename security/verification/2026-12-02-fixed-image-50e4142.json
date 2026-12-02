@@ -1,0 +1,322 @@
+{
+  "schema": 1,
+  "verified_at": "2026-12-02T09:54:54.740Z",
+  "method": "Local Docker Desktop linux/amd64 with pinned OCI digest and candidate host runtime; verification used the local host checkout and fixed image.",
+  "candidate_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+  "adapter_sha256": "b9c643b4087db0997c5a0281f367543bc90d970803d0032d37acf0ea839dbeb0",
+  "result": {
+    "schema": 1,
+    "status": "passed",
+    "entries": [
+      {
+        "id": "breeze-sing",
+        "version": "1.1.0",
+        "level": 4,
+        "status": "passed",
+        "sha256": "a0210e51440963b76b4164a8b591b3ce2c5c9e46f1ad8cc9d5716fcf7337d26d",
+        "manifestSha256": "19a627192bcff10ca50059231de6d96dcc11723088499d545d7cdc13aad9a9d8",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.pre_reply@1",
+          "task.tick@1",
+          "tool.run@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "breezeblue-sing",
+        "version": "2.1.0",
+        "level": 4,
+        "status": "passed",
+        "sha256": "9e692a1b5a1d5f520d2b4fea8c17d88929cc6a2f617e7719eae7bb3f6f2b742a",
+        "manifestSha256": "36b2b1f6ef896db26fa11a31b3a67e6820cb831096ce5e466c71f83b5c1e204b",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.pre_reply@1",
+          "task.tick@1",
+          "tool.run@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "care-plus",
+        "version": "1.1.0",
+        "level": 4,
+        "status": "passed",
+        "sha256": "3cecde4728ce997e9b086834a279efb3185394263acffb7db174aeeae2eece49",
+        "manifestSha256": "4e60442734836ef1c86722ad881b3991ff256116d264d35e507d835cbc2b7b8a",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "app.start@1",
+          "app.stop@1",
+          "task.tick@1",
+          "tool.run@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "codebuddy-cli-model",
+        "version": "2.0.2",
+        "level": 4,
+        "status": "passed",
+        "sha256": "8ac5228e54f4a4ec3c9e19c99fe671655c276161ca4d3604d1ceb5d9fb0e9210",
+        "manifestSha256": "304ff0006269fb868d615f3c871fd96fd04273630758555675f3dc0955c6e48e",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.generate@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "context-notes",
+        "version": "2.1.0",
+        "level": 3,
+        "status": "passed",
+        "sha256": "3556529b4c90d9d4c68675f5a1d09d417035c85dc9d85d854d936157de4aaccf",
+        "manifestSha256": "e1ca389d8da06273f4f1e53e36dafeeffaadb8f43107ae644928c44659d1305f",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.before_send@1",
+          "chat.pre_reply@1",
+          "chat.prompt@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "daily-digest",
+        "version": "2.0.0",
+        "level": 2,
+        "status": "passed",
+        "sha256": "a61bb8b7b47b80bc71723b8de824fbdb790384d9cd2ed9067570808c2f869175",
+        "manifestSha256": "368f2bf5530752a76b702d7adcdca8c4285e6acc73965779403a76ec059c73a9",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "tool.run@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "followup-window",
+        "version": "2.0.0",
+        "level": 3,
+        "status": "passed",
+        "sha256": "9bbc33914a2797d85a04ce5c6e3024f1f6babc80487c48cb59d6dfdae372a2f7",
+        "manifestSha256": "0a728accc01d7c11579f92cd034562af08cae8a71997c3df59c5c02b3d8181d9",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.pre_reply@1",
+          "chat.reply@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "gengwiki",
+        "version": "1.0.0",
+        "level": 4,
+        "status": "passed",
+        "sha256": "960de930f8542751c2c8a23b27f43bc03ab25f9560b88ef9f28f552114a255fd",
+        "manifestSha256": "f944aabeb239235a05fa9309ef9e45aa5605e026d6bd65141ccee575467f5f2c",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "agent.tool@1",
+          "tool.run@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "group-invite-reply",
+        "version": "1.1.1",
+        "level": 3,
+        "status": "passed",
+        "sha256": "84e7e62e5ffda18ac99731828e9f8d930b724f6a3dbea2f4facf2aed837a80cd",
+        "manifestSha256": "6f27b917a284ea7aca0af87798e7c2281a2ea9e39d56bd1c9fa5e74fc76ac0d8",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.pre_reply@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "model-router",
+        "version": "2.1.2",
+        "level": 4,
+        "status": "passed",
+        "sha256": "a69669a722144bd1827dc04bf072cc41659a402bf24afe5b8a2381c7888b4990",
+        "manifestSha256": "ffad1f1bfc6abfe1726b33b592d82c34e6eb1431d3849192345a1cf0939a15d0",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.generate@1",
+          "chat.pre_reply@1",
+          "tool.run@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "notes",
+        "version": "2.0.2",
+        "level": 4,
+        "status": "passed",
+        "sha256": "cae7f98817fb1c1832edca48b2ce18c7155f39422bd9c4b7b4ffefeff9da3913",
+        "manifestSha256": "459616f8482e1e6d61c2a0aa38c8c13d3b029d20a30d13210b5ce0935d0bc093",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.generate@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "quiet-group",
+        "version": "1.2.0",
+        "level": 3,
+        "status": "passed",
+        "sha256": "9b3843a67652fc2236dacb384dd89badd19684c1ad1c4c12e3addf1a2b2043db",
+        "manifestSha256": "3966a8ff6b5ab283fd8546abb1aedf4cef323f349d8bc6433842e0d06936c626",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.pre_reply@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "ruiping",
+        "version": "2.0.2",
+        "level": 4,
+        "status": "passed",
+        "sha256": "3f9ab1fcbf0ef83ecf65b0c1fee1f94b149876bb4f8500b89b3ec415dd03820a",
+        "manifestSha256": "6a98abfb936a574197080c9c3cf5c2a665f212a84676ac8b92a4e99f0f9307f4",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.generate@1",
+          "chat.pre_reply@1",
+          "chat.search@1",
+          "tool.run@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "smart-care",
+        "version": "2.1.0",
+        "level": 4,
+        "status": "passed",
+        "sha256": "e692e31184078f4625e23309976c3a9382f543c8b9a977ec764e1fc88e49a3f1",
+        "manifestSha256": "c20a47380cfe40cb48e4479aa05859730e9d3807a124dfa33ca12731091c2765",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.pre_reply@1",
+          "chat.prompt@1",
+          "chat.search@1",
+          "task.tick@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "text-counter",
+        "version": "2.0.0",
+        "level": 1,
+        "status": "passed",
+        "sha256": "4e660e8aa1e27fbd9fb9626f4da5e5490d7e2d46da04486ee098aa08c006d4c4",
+        "manifestSha256": "46ccd3dcdeab41cc6729dff227b8d1fd3666532874322467cdf638b8b3d3fbfd",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "tool.run@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "voice-tone",
+        "version": "2.1.0",
+        "level": 3,
+        "status": "passed",
+        "sha256": "f4f2d1a4db2ba4534bca565d7a5f58e4b0b4426f77bdfba342d3e5e20bb85952",
+        "manifestSha256": "569ee085ce1389bef169c3c1488c4bf268c4939cf6e3dd43eee9047e643d3756",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.before_send@1",
+          "chat.prompt@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "whale-dsh-bridge",
+        "version": "2.0.2",
+        "level": 4,
+        "status": "passed",
+        "sha256": "153d0591704dedf9e8e3e44ffeaf243d5d07abb6582b6b9e08dec8d19e39fa25",
+        "manifestSha256": "673aaf5d6ee4185088181d02cd57c57b4d32d69705ed46435de08bfa29959144",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "chat.generate@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      },
+      {
+        "id": "xmding",
+        "version": "2.0.2",
+        "level": 4,
+        "status": "passed",
+        "sha256": "aaffbd9354df13729c94c08e56b8a3375bb89e4ee654bf34673af4b2412fa47f",
+        "manifestSha256": "4767029e41b3d037f2df656292ae1b7444d5b54fdb2d9080b4a6afbd8a6fdb50",
+        "isolation": "container-no-network-read-only",
+        "host_commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+        "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+        "runtime_digest": "2f15d5868538dcbfdc225c1f80055aa17ea64f0ac089f93ffd8aedf0ef497b7d",
+        "providers": [
+          "tool.run@1"
+        ],
+        "scope": "Synthetic isolated run; not an antivirus certification"
+      }
+    ],
+    "scope": "Isolated execution only; not an antivirus certification"
+  }
+}
