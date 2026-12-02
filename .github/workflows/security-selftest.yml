@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Banan1cee/whale_girl
-          ref: 50e4142f5ed04bd6ae9785f4d94515673b383048
+          ref: e91a7e4b37716266f2c17a02a74236f28f4e0a37
           path: host
           persist-credentials: false
       # 可信检查器先于插件迁移进入 main；有新版 Wasm 投稿时必须跑真实宿主回归。

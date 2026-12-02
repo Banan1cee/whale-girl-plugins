@@ -76,14 +76,14 @@
       "src/services/unifiedWasm.js",
       "src/services/unifiedWasmWorker.js"
     ],
-    "reason": "Fixed-image verification passed for current executable entries against host merge e91a7e4; see security/verification/2026-12-02-fixed-image-e91a7e4.json.",
-    "verified_at": "2026-12-02T12:57:00.000Z",
+    "reason": "Fixed-image verification passed for all 20 executable entries against host merge e91a7e4, including addressing-guard and gengwiki-companion; see security/verification/2026-12-02-fixed-image-e91a7e4.json.",
+    "verified_at": "2026-12-02T13:09:45.660Z",
     "verified_by": "Local Docker Desktop linux/amd64; repository maintenance verification"
   },
   "verification": {
-    "file_hashes": "sha256 of blob bytes at candidate host commit 50e4142f5ed04bd6ae9785f4d94515673b383048, read with git show; no runtime code was executed to produce the file hashes.",
+    "file_hashes": "sha256 of blob bytes at candidate host commit e91a7e4b37716266f2c17a02a74236f28f4e0a37, read with git show; no runtime code was executed to produce the file hashes.",
     "image_digest": "fixed OCI digest; the gate refuses tag-only images and runs with --pull=never so it never downloads an unpinned image.",
-    "image_status": "Verified locally on 2026-12-02 against all 18 executable market entries, including gengwiki 1.0.0.",
+    "image_status": "Verified locally on 2026-12-02 against all 20 executable market entries.",
     "source_binding": "e91a7e4b37716266f2c17a02a74236f28f4e0a37. The pinned registry is generated from the merged host plugin runtime and must match the current market protocol snapshot.",
     "harness_result_binding": "One stdout line is HMAC-signed with a per-run stdin secret known to isolated.py and the adapter; the worker environment is a fixed minimal set. This binds output to one run and detects tampering/mixups, but it is not a complete adversarial isolation claim: candidate and adapter run under the same non-root uid. The host independently rechecks package/runtime hashes and revalidates every provider output schema (outputJson + outputSha256) from the pinned registry.",
     "does_not_prove": "A pass means the declared providers ran inside the constrained container with the pinned runtime. It is not an antivirus result and does not prove the plugin harmless.",
