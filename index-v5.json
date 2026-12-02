@@ -75,7 +75,8 @@
         "path": "plugins/addressing-guard/README.md",
         "sha256": "68f3670acf3f11a63f2a511b7d94271f5880983b8b8d1563c0b90136a0971bee",
         "bytes": 1625
-      }
+      },
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     },
     "DiscussionIssue": 61
   },
@@ -185,7 +186,7 @@
         "sha256": "7e4cba8a4809c9499955d3795e494c9986895c5427076696e9f8a248c9cf2866",
         "bytes": 7410
       },
-      "updatedAt": "2026-11-30T13:29:08+08:00"
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     },
     "DiscussionIssue": 32
   },
@@ -295,7 +296,7 @@
         "sha256": "100abb1b9d800727887cd565cce5c362aaeafcffd548d1b9e597b50ab8a99f50",
         "bytes": 7664
       },
-      "updatedAt": "2026-11-30T13:29:08+08:00"
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     },
     "DiscussionIssue": 62
   },
@@ -417,7 +418,7 @@
         "sha256": "65212eba2328c3746af43d934e0fe2e8b9be1308523b1a511a604d18ec0ff2ee",
         "bytes": 4107
       },
-      "updatedAt": "2026-11-30T13:29:08+08:00"
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     },
     "DiscussionIssue": 33
   },
@@ -535,7 +536,7 @@
         "sha256": "2b369ce7feff025d54a5888a1b802f7a9ebf798eb2683e2a8cc85240ec1e8bed",
         "bytes": 5323
       },
-      "updatedAt": "2026-11-26T17:23:42+08:00"
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     },
     "DiscussionIssue": 34
   },
@@ -920,7 +921,8 @@
         "path": "plugins/gengwiki-companion/README.md",
         "sha256": "65f18eb752e9c0744337725d5a0250f93534f4c769a45f72e88cdda3381c3ebb",
         "bytes": 3288
-      }
+      },
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     }
   },
   {
@@ -1371,7 +1373,7 @@
         "sha256": "6204253c431e66f404e27efa57c874648a229491e8d7848796033993c88c35b6",
         "bytes": 10075
       },
-      "updatedAt": "2026-12-01T15:40:39+08:00"
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     },
     "DiscussionIssue": 67
   },
@@ -1455,7 +1457,7 @@
         "sha256": "a609be9765496608ff2ea9161ba7ec4b4b19b0bcf0e178302cd763881f30c1fc",
         "bytes": 3881
       },
-      "updatedAt": "2026-11-26T17:23:42+08:00"
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     },
     "DiscussionIssue": 40
   },
@@ -1656,7 +1658,7 @@
         "sha256": "ba1f267da02e379dda55e7baed09ecfe40cb9b1201ab188193c773548e95c6ec",
         "bytes": 9187
       },
-      "updatedAt": "2026-11-26T17:23:42+08:00"
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     },
     "DiscussionIssue": 41
   },
@@ -1800,7 +1802,7 @@
         "sha256": "46cd72e00dcd867e364a15a18665af4fd49e788f42a854d607994cf7b0966b6b",
         "bytes": 4179
       },
-      "updatedAt": "2026-11-30T13:29:08+08:00"
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     },
     "DiscussionIssue": 43
   },
@@ -1920,7 +1922,7 @@
         "sha256": "02b77bc951a8c3306dc1919d59697e974822f7324290616d48b5db600398252b",
         "bytes": 2221
       },
-      "updatedAt": "2026-11-30T13:29:08+08:00"
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     },
     "DiscussionIssue": 45
   },
@@ -1999,7 +2001,7 @@
         "sha256": "5729b9b1f54cd459416a714eb1e6853645bb31e35a71a0d1f50195d844646bfe",
         "bytes": 4094
       },
-      "updatedAt": "2026-11-26T17:23:42+08:00"
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     },
     "DiscussionIssue": 46
   },
@@ -2086,7 +2088,7 @@
         "sha256": "65acceec24f64e7d6a33d198d4711dec4dc327f41141dd320d07451c840771a5",
         "bytes": 2306
       },
-      "updatedAt": "2026-11-26T17:23:42+08:00"
+      "updatedAt": "2026-12-02T20:49:08+08:00"
     },
     "DiscussionIssue": 47
   }
