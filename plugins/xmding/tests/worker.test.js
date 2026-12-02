@@ -48,8 +48,8 @@ test('小咪叮真实 worker：app.start 启动宿主受管 relay，app.stop 关
   const calls = [];
   const ctx = { host: host(calls), settings: { relayBind: '127.0.0.1', relayPort: 9000 } };
   const started = await plugin.providers['app.start@1']({}, ctx);
-  assert.deepEqual(started, { ok: true, relay: { listening: true, bind: '127.0.0.1', port: 9000 } });
+  assert.deepEqual(started, {});
   const stopped = await plugin.providers['app.stop@1']({}, ctx);
-  assert.deepEqual(stopped, { ok: true, relay: { listening: false, bind: '', port: 8790 } });
+  assert.deepEqual(stopped, {});
   assert.deepEqual(calls.map(call => call.name), ['relay.start@1', 'relay.stop@1']);
 });

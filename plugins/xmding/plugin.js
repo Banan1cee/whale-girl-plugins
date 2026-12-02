@@ -208,14 +208,16 @@ exports.providers = {
   },
   "app.start@1": async (_input, context) => {
     const host = context && context.host;
-    if (!host || typeof host.call !== "function") return { ok: false, error: "relay_host_unavailable" };
-    try { return { ok: true, relay: await startRelay(host, (context && context.settings) || {}) }; }
-    catch { return { ok: false, error: "relay_start_failed" }; }
+    if (!host || typeof host.call !== "function") return {};
+    try { await startRelay(host, (context && context.settings) || {}); }
+    catch { /* observe output is ignored; tool status remains queryable */ }
+    return {};
   },
   "app.stop@1": async (_input, context) => {
     const host = context && context.host;
-    if (!host || typeof host.call !== "function") return { ok: true, relay: null };
-    try { return { ok: true, relay: await host.call("relay.stop@1", {}) }; }
-    catch { return { ok: true, relay: null }; }
+    if (!host || typeof host.call !== "function") return {};
+    try { await host.call("relay.stop@1", {}); }
+    catch { /* revoke/stop is idempotent */ }
+    return {};
   },
 };
