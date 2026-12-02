@@ -477,6 +477,10 @@ async function invokeProviders({ registry, dispatcher, runtime, flow, manifest, 
         }
       } else if (name === 'tool.run@1') {
         await dispatcher.runTool(manifest.id, input, { deadline });
+      } else if (declaration.mode === 'observe') {
+        // Observe providers have no builtin fallback. Calling the runtime directly
+        // is the only path that preserves the plugin output for validation.
+        await runtime.invoke(flow, name, input, { deadline });
       } else {
         await dispatcher.invoke(name, input, {
           scope: declaration.scope,
