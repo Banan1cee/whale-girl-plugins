@@ -388,11 +388,18 @@ class V5Tests(unittest.TestCase):
         manifest = base_manifest(level=4, provides={'agent.tool@1': {'mode': 'tool', 'scope': 'agent'}}, calls=[],
                                  agentTools={'search_memes': {'description': '查询梗词条', 'parameters': {
                                      'type': 'object', 'additionalProperties': False, 'required': ['q'],
-                                     'properties': {'q': {'type': 'string', 'maxLength': 80}}}}})
+                                     'properties': {'q': {'type': 'string', 'maxLength': 80}}}}},
+                                 settingsSchema={'type': 'object',
+                                                 'properties': {'allowAgentQueries': {'type': 'boolean'}},
+                                                 'additionalProperties': False})
         self.publish_ok(manifest, "exports.providers = {'agent.tool@1': () => ({text:'ok'})};\n")
         self.assertEqual(validate(self.root), 1)
         manifest['calls'] = ['status.read@1']
-        self.assert_rejected(manifest, "exports.providers = {};\n", pattern='no calls/compat/dataAccess')
+        self.publish_ok(manifest, "exports.providers = {'agent.tool@1': () => ({text:'ok'})};\n")
+        self.assertEqual(validate(self.root), 1)
+        rejected = dict(manifest)
+        rejected['dataAccess'] = ['model.prompt']
+        self.assert_rejected(rejected, "exports.providers = {};\n", pattern='chat data is not available')
 
     def test_agent_tool_manifest_rejections(self):
         def tool(**overrides):
@@ -816,6 +823,19 @@ class V5Tests(unittest.TestCase):
         self.assertEqual(set(schema['properties']), {'chatId', 'coverId', 'name', 'chatType'})
         self.assertFalse(schema['additionalProperties'])
         self.publish_ok(base_manifest(calls=['message.sendCover@1']))
+        self.assertEqual(validate(self.root), 1)
+
+    def test_image_send_call_is_registered_without_local_paths(self):
+        document = json.loads((self.root / 'protocol.json').read_text(encoding='utf-8'))
+        registry = document['registry']
+        self.assertIn('message.sendImage@1', registry['levels']['4']['calls'])
+        self.assertEqual(registry['calls']['message.sendImage@1']['inputSchema'],
+                         'message.sendImage.input@1')
+        schema = registry['schemas']['message.sendImage.input@1']
+        self.assertEqual(schema['required'], ['chatId', 'url'])
+        self.assertEqual(set(schema['properties']), {'chatId', 'url', 'name', 'chatType'})
+        self.assertFalse(schema['additionalProperties'])
+        self.publish_ok(base_manifest(calls=['message.sendImage@1']))
         self.assertEqual(validate(self.root), 1)
 
     def test_level4_data_access_follows_level_policy(self):

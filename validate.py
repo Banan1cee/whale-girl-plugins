@@ -544,13 +544,20 @@ def _check_agent_tools(manifest, registry, where):
     if not declared and 'agentTools' not in manifest:
         return
     provider = provides.get(policy['capability'])
+    level_policy = (policy.get('levelPolicies') or {}).get(str(manifest.get('level')), {})
     check(declared and isinstance(manifest.get('agentTools'), dict)
           and manifest.get('level') in policy.get('levels', [policy['level']])
           and manifest.get('runtime') == registry['levels'][str(manifest.get('level'))]['runtime']
-          and 'compat' not in manifest and 'dataAccess' not in manifest
-          and isinstance(manifest.get('calls'), list) and not manifest['calls']
+          and 'compat' not in manifest
+          and (level_policy.get('calls') is True or isinstance(manifest.get('calls'), list) and not manifest['calls'])
+          and (level_policy.get('dataAccess') is True or 'dataAccess' not in manifest)
           and isinstance(provider, dict) and provider.get('mode') == 'tool' and provider.get('scope') == 'agent',
-          f'{where}.agentTools: agent tools need level 2 or 4, agent.tool@1 and no calls/compat/dataAccess')
+          f'{where}.agentTools: agent tools need level 2 or 4 with matching policy and agent.tool@1 provider')
+    if manifest.get('level') == 4:
+        props = (manifest.get('settingsSchema') or {}).get('properties') or {}
+        check(isinstance(props.get(policy['nodeConsentSetting']), dict)
+              and props[policy['nodeConsentSetting']].get('type') == 'boolean',
+              f'{where}.agentTools: Node tools need a boolean {policy["nodeConsentSetting"]} setting')
     tools = manifest['agentTools']
     check(0 < len(tools) <= policy['maxPerPlugin'], f'{where}.agentTools: 1-{policy["maxPerPlugin"]} tools are supported')
     key_pattern = re.compile(policy['keyPattern'])

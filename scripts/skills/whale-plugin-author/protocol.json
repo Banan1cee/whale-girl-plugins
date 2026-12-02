@@ -1,11 +1,11 @@
 {
   "_source": {
     "repo": "https://github.com/Banan1cee/whale_girl",
-    "commit": "2c34002f68d03670b74e54786b30f86fd0ad2ae7",
+    "commit": "working-tree",
     "path": "src/services/pluginProtocolRegistry.json",
-    "sha256": "95fd52c1d1a95eebfff4846ec06dec38c305cbe1a3295ec4ccefc5bbf71e7b78",
+    "sha256": "7bc8898a81a62136c23d01f519f582daa6ee3d26a8678b4ffe50b54e18723990",
     "copiedAt": "2026-12-02",
-    "commitNote": "Synced to host PR #258 (4.3.0 dev): level 4 Node agent tools, explicit per-plugin settings consent, 10s Node budget, 24-character tool keys (full names capped at 64). Isolation pins this host commit and adapter in security/plugin-runtime.json; fixed-image verification passed on 2026-12-02; see docs/gengwiki-integration.md."
+    "commitNote": "Synced to local host interface expansion: 4-level Node agent tools may use approved host calls and data access; added message.sendImage@1."
   },
   "registry": {
     "format": "whale-plugin/1",
@@ -88,6 +88,7 @@
           "message.submit@1",
           "message.send@1",
           "message.sendCover@1",
+          "message.sendImage@1",
           "settings.read@1",
           "features.read@1",
           "features.control@1",
@@ -220,6 +221,16 @@
       ],
       "nodeConsentSetting": "allowAgentQueries",
       "nodeMaxTimeoutMs": 10000,
+      "levelPolicies": {
+        "2": {
+          "calls": false,
+          "dataAccess": false
+        },
+        "4": {
+          "calls": true,
+          "dataAccess": true
+        }
+      },
       "keyPattern": "^[a-z][a-z0-9_]{0,23}$",
       "maxPerPlugin": 4,
       "maxListed": 16,
@@ -779,6 +790,13 @@
       },
       "message.sendCover@1": {
         "inputSchema": "message.sendCover.input@1",
+        "outputSchema": "message.submit.output@1",
+        "sideEffect": "external-message",
+        "requiresConsent": true,
+        "enabled": true
+      },
+      "message.sendImage@1": {
+        "inputSchema": "message.sendImage.input@1",
         "outputSchema": "message.submit.output@1",
         "sideEffect": "external-message",
         "requiresConsent": true,
@@ -1817,6 +1835,37 @@
         "required": [
           "chatId",
           "coverId"
+        ],
+        "additionalProperties": false
+      },
+      "message.sendImage.input@1": {
+        "type": "object",
+        "properties": {
+          "chatId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "chatType": {
+            "type": "string",
+            "enum": [
+              "private",
+              "group"
+            ]
+          }
+        },
+        "required": [
+          "chatId",
+          "url"
         ],
         "additionalProperties": false
       },

@@ -9,22 +9,22 @@ function check(c,m) { if (!c) throw new Error(m); }
 function run(file,args) { const r=spawnSync(file,args,{stdio:'inherit'}); check(!r.error && r.status===0, `${file} failed: ${r.error?.message || r.status}`); }
 function main([cmd,target,...args]) {
  check(Number(process.versions.node.split('.')[0])>=18,'Node >=18 required');
- if(['--help','-h'].includes(cmd))return {commands:['doctor','select <requirements.json>','init <new-dir> <0..4|agent-tool>','validate/test/trial <dir-or-zip>','pack <dir> --out <new.zip>','market-check <dir>']};
+ if(['--help','-h'].includes(cmd))return {commands:['doctor','select <requirements.json>','init <new-dir> <0..4|agent-tool|agent-tool-node>','validate/test/trial <dir-or-zip>','pack <dir> --out <new.zip>','market-check <dir>']};
  if(cmd==='select') {check(target&&args.length===0,'select <requirements.json>');return require('./select-level').select(JSON.parse(fs.readFileSync(target,'utf8')));}
  if(cmd==='doctor') {
   const tools={}; for(const name of ['node','python','clang','wasm-ld']) {const r=spawnSync(name,['--version'],{encoding:'utf8'});tools[name]=!r.error&&r.status===0;}
   return {ok:tools.node,tools,wasmReady:tools.node,cWasmToolchainAvailable:tools.clang&&tools['wasm-ld'],note:'Missing compiler is an environment issue; do not upgrade plugin level.'};
  }
  if(cmd==='init') {
-  const agentTool=args[0]==='agent-tool',level=agentTool?2:Number(args[0]); check(args.length===1&&Number.isInteger(level)&&level>=0&&level<=4,'init <new-directory> <0..4|agent-tool>');
+  const agentTool=args[0]==='agent-tool',agentToolNode=args[0]==='agent-tool-node',level=agentTool?2:agentToolNode?4:Number(args[0]); check(args.length===1&&Number.isInteger(level)&&level>=0&&level<=4,'init <new-directory> <0..4|agent-tool|agent-tool-node>');
   const dest=path.resolve(target); check(!fs.existsSync(dest),'Destination exists; refusing overwrite');
   const id=path.basename(dest); check(/^[a-z][a-z0-9-]{0,47}$/.test(id)&&!/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(id),'Directory basename must be a valid plugin id');
-  fs.cpSync(path.join(ROOT,'assets/templates',agentTool?'agent-tool':String(level)),dest,{recursive:true,errorOnExist:true,force:false});
+  fs.cpSync(path.join(ROOT,'assets/templates',agentTool?'agent-tool':agentToolNode?'agent-tool-node':String(level)),dest,{recursive:true,errorOnExist:true,force:false});
   const mf=path.join(dest,'plugin.json'), m=JSON.parse(fs.readFileSync(mf,'utf8')); m.id=id;m.name=id;fs.writeFileSync(mf,JSON.stringify(m,null,2)+'\n');
   if(level===0) {const f=path.join(dest,'theme.json'),t=JSON.parse(fs.readFileSync(f));t.id=id;fs.writeFileSync(f,JSON.stringify(t,null,2)+'\n');}
-  return {ok:true,directory:dest,level,...(agentTool?{kind:'agent-tool'}:{}),next:level>0&&level<4?'node build.js; node test.js':'node test.js'};
+  return {ok:true,directory:dest,level,...(agentTool?{kind:'agent-tool'}:agentToolNode?{kind:'agent-tool-node'}:{}),next:level>0&&level<4?'node build.js; node test.js':'node test.js'};
  }
- check(['validate','test','trial','pack','market-check'].includes(cmd),'Commands: doctor | init <new-dir> <0..4> | validate/test/trial <dir-or-zip> | pack <dir> --out <new.zip> | market-check <dir>');
+ check(['validate','test','trial','pack','market-check'].includes(cmd),'Commands: doctor | init <new-dir> <0..4|agent-tool|agent-tool-node> | validate/test/trial <dir-or-zip> | pack <dir> --out <new.zip> | market-check <dir>');
  check(target,'Missing target');
  check(cmd==='pack' ? args.length===2&&args[0]==='--out' : args.length===0,'Unexpected arguments');
  const result=core.inspect(path.resolve(target),{syntax:cmd!=='validate',projectOnly:['pack','market-check'].includes(cmd)});

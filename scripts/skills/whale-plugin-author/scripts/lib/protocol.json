@@ -1,11 +1,11 @@
 {
   "_source": {
     "repo": "https://github.com/Banan1cee/whale_girl",
-    "commit": "73188ef67c45cdd27a45386b64962c0747bd3730",
+    "commit": "working-tree",
     "path": "src/services/pluginProtocolRegistry.json",
-    "sha256": "c1ddda26125e15cae2471384d6d2ad6795c71bfc434fffc27706cfd15338cb17",
-    "copiedAt": "2026-12-01",
-    "commitNote": "Synced to host main 73188ef (4.3.0 dev): settingsSchema adds format/step/items/minItems/maxItems, array type and the formats whitelist; the registry also carries agentTools/agent.tool@1 from host PR #246. Fixed-image verification still pins 00c6053 (security/verification/2026-11-30-fixed-image.json); re-run fixed-image verification against this registry before the next release gate."
+    "sha256": "7bc8898a81a62136c23d01f519f582daa6ee3d26a8678b4ffe50b54e18723990",
+    "copiedAt": "2026-12-02",
+    "commitNote": "Synced to local host interface expansion: 4-level Node agent tools may use approved host calls and data access; added message.sendImage@1."
   },
   "registry": {
     "format": "whale-plugin/1",
@@ -67,6 +67,7 @@
         "entry": "plugin.js",
         "providers": [
           "tool.run@1",
+          "agent.tool@1",
           "chat.reply@1",
           "chat.generate@1",
           "chat.handle@1",
@@ -87,6 +88,7 @@
           "message.submit@1",
           "message.send@1",
           "message.sendCover@1",
+          "message.sendImage@1",
           "settings.read@1",
           "features.read@1",
           "features.control@1",
@@ -213,7 +215,23 @@
     "agentTools": {
       "capability": "agent.tool@1",
       "level": 2,
-      "keyPattern": "^[a-z][a-z0-9]{0,7}$",
+      "levels": [
+        2,
+        4
+      ],
+      "nodeConsentSetting": "allowAgentQueries",
+      "nodeMaxTimeoutMs": 10000,
+      "levelPolicies": {
+        "2": {
+          "calls": false,
+          "dataAccess": false
+        },
+        "4": {
+          "calls": true,
+          "dataAccess": true
+        }
+      },
+      "keyPattern": "^[a-z][a-z0-9_]{0,23}$",
       "maxPerPlugin": 4,
       "maxListed": 16,
       "maxDescriptionBytes": 480,
@@ -777,6 +795,13 @@
         "requiresConsent": true,
         "enabled": true
       },
+      "message.sendImage@1": {
+        "inputSchema": "message.sendImage.input@1",
+        "outputSchema": "message.submit.output@1",
+        "sideEffect": "external-message",
+        "requiresConsent": true,
+        "enabled": true
+      },
       "reminders.pendingFor@1": {
         "inputSchema": "json",
         "outputSchema": "json",
@@ -803,7 +828,7 @@
         "properties": {
           "tool": {
             "type": "string",
-            "maxLength": 8
+            "maxLength": 24
           },
           "args": {
             "type": "object"
@@ -1810,6 +1835,37 @@
         "required": [
           "chatId",
           "coverId"
+        ],
+        "additionalProperties": false
+      },
+      "message.sendImage.input@1": {
+        "type": "object",
+        "properties": {
+          "chatId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "chatType": {
+            "type": "string",
+            "enum": [
+              "private",
+              "group"
+            ]
+          }
+        },
+        "required": [
+          "chatId",
+          "url"
         ],
         "additionalProperties": false
       },

@@ -1,0 +1,48 @@
+{
+  "format": "whale-plugin/1",
+  "level": 4,
+  "id": "agent-tool-node-sample",
+  "name": "Agent 查询示例",
+  "author": "你的名字",
+  "version": "1.0.0",
+  "minAppVersion": "4.3.0",
+  "description": "4 级 Node Agent 联网查询骨架。",
+  "entry": "plugin.js",
+  "runtime": "node-full",
+  "provides": {
+    "agent.tool@1": {
+      "mode": "tool",
+      "scope": "agent"
+    }
+  },
+  "calls": [],
+  "agentTools": {
+    "lookup": {
+      "description": "按简短关键词查询公开信息。不要发送聊天记录、账号或私密信息。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": ["q"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "allowAgentQueries": {
+        "type": "boolean",
+        "title": "允许聊天自动查询",
+        "description": "默认关闭。打开后，兼容模型才会调用此查询工具。"
+      }
+    },
+    "additionalProperties": false
+  },
+  "executionTimeoutMs": 15000
+}

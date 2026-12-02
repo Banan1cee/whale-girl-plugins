@@ -3,9 +3,11 @@
 ## 本次变更
 
 - 宿主 `4.3.0` 开发版本允许 4 级 Node 声明 `agent.tool@1`，保留 2 级受限工具。
+- 4 级 Node Agent 工具可在清单中声明宿主 `calls` / `dataAccess`，但仍须 `allowAgentQueries`、逐项授权与运行期复核；2 级 Wasm 工具继续只读。
 - 工具键支持 `search_memes` / `get_meme`，完整模型工具名最长 64 字符；参数 schema 和结果上限不变。
 - Node 工具只有自己的 `settings.allowAgentQueries === true` 且宿主聊天工具/联网开启才公布，最多 10 秒；2 级仍使用按 ID 同意、3 秒上限、空 settings。
 - 插件 `gengwiki@1.0.0` 的作者为鲸鲸，支持匿名受限查询与可选 Key，使用 Node 内置 fetch，不依赖 Python/npm 运行时包。
+- 第二个插件 `gengwiki-companion@1.0.0` 查询人物、人设和表情，支持手动导入本地人设，并在文字回复发送成功后通过 `message.sendImage@1` 排队发送梗 Wiki 表情图。
 - 宿主 EXE 内嵌官方登记表；与目录、ZIP 和本地部署字节交叉核验后才显示小徽标，作者名不能自证官方。
 
 ## 合并顺序

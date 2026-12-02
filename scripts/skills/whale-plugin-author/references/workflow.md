@@ -6,6 +6,7 @@
 node <skill>/scripts/author.js doctor
 node <skill>/scripts/author.js init <新目录/my-plugin> <0..4>
 node <skill>/scripts/author.js init <新目录/my-agent-tool> agent-tool
+node <skill>/scripts/author.js init <新目录/my-agent-tool-node> agent-tool-node
 node <项目>/build.js             # 仅 1–3 级
 node <项目>/test.js              # 执行自己检查过的源码，非静态检查
 node <skill>/scripts/author.js validate <项目或ZIP>
@@ -15,7 +16,7 @@ node <skill>/scripts/author.js pack <项目> --out <新ZIP>
 node <skill>/scripts/author.js trial <ZIP>
 ```
 
-`agent-tool` 初始化 2 级 `agent.tool@1` 样例，不是手动 `tool.run@1`；查看 `references/agent-tools.md` 后按真实数据需求改造。init 的目录末级名称须为合法插件 ID，不覆盖已有目录；中文/空格可出现在父目录。pack 不覆盖已有 ZIP。doctor 报告 C 工具链是否存在；缺失不会改变等级。
+`agent-tool` 初始化 2 级受限 Wasm `agent.tool@1` 样例；`agent-tool-node` 初始化 4 级 Node 联网查询样例。两者都不是手动 `tool.run@1`；查看 `references/agent-tools.md` 后按真实数据需求改造。init 的目录末级名称须为合法插件 ID，不覆盖已有目录；中文/空格可出现在父目录。pack 不覆盖已有 ZIP。doctor 报告 C 工具链是否存在；缺失不会改变等级。
 
 ## Wasm 源码构建
 

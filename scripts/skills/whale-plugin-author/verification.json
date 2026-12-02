@@ -1,15 +1,16 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-02",
   "platform": "Windows",
   "node": "v24.18.1",
-  "status": "implemented; pending independent AI evaluation and post-merge remote install",
+  "status": "implemented; fixed-image verified; pending independent AI evaluation and post-merge remote install",
   "checks": {
     "standaloneAuthorRegression": {
       "passed": true,
-      "checks": 89,
+      "checks": 134,
       "includes": [
         "isolated copy outside host checkout",
         "levels 0-4",
+        "2-level Wasm and 4-level Node Agent query templates",
         "source-built Wasm ABI and level-3 output schema",
         "mock host tools",
         "low-level priority and optional upgrade",
@@ -25,11 +26,11 @@
     "skillStructure": "passed",
     "marketValidatorRegression": {
       "passed": true,
-      "tests": 40
+      "tests": 41
     },
     "marketDocumentationRegression": {
       "passed": true,
-      "tests": 6
+      "tests": 8
     },
     "submitWorkflowRegression": {
       "passed": true,
@@ -37,7 +38,18 @@
     },
     "securityAuditGateRegression": {
       "passed": true,
-      "tests": 73
+      "tests": 57
+    },
+    "fixedImageIsolation": {
+      "passed": true,
+      "executableEntries": 18,
+      "levels": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "includes": "gengwiki 1.0.0 with agent.tool@1 and tool.run@1"
     },
     "wasmParityRegression": {
       "passed": true,

@@ -16,7 +16,7 @@ ZIP 根目录只能有 `plugin.json` 和该等级的入口。`level` 是必填�
 | 1 | `plugin.wasm` / `wasm-restricted` | 手动整数工具 `tool.run@1` |
 | 2 | `plugin.wasm` / `wasm-restricted` | 手动 UTF-8 文本工具 `tool.run@1` 或只读 Agent 工具 `agent.tool@1` |
 | 3 | `plugin.wasm` / `wasm-restricted` | `tool.run@1`、`chat.reply@1`、`chat.pre_reply@1`(gate)、`chat.prompt@1`、`chat.before_send@1`、`chat.received@1`(observe)；可申请 `chat.history` / `model.prompt` |
-| 4 | `plugin.js` / `node-full` | 注册表全部 13 个 provider：`tool.run@1`、`chat.generate@1`、`chat.reply@1`、`chat.handle@1`、`chat.search@1`、`task.tick@1`、`chat.pre_reply@1`、`chat.prompt@1`、`chat.before_send@1`、`chat.dispatched@1`、`app.start@1`、`app.stop@1`、`chat.received@1`；另加声明的 `calls` |
+| 4 | `plugin.js` / `node-full` | 注册表全部 14 个 provider：`tool.run@1`、`agent.tool@1`、`chat.generate@1`、`chat.reply@1`、`chat.handle@1`、`chat.search@1`、`task.tick@1`、`chat.pre_reply@1`、`chat.prompt@1`、`chat.before_send@1`、`chat.dispatched@1`、`app.start@1`、`app.stop@1`、`chat.received@1`；另加声明的 `calls` |
 
 0 级主题包只允许 `plugin.json` + `theme.json` 两个文件，入口上限 64 KiB；没有 `plugin.wasm` / `plugin.js`，也没有任何宿主调用。
 
@@ -27,6 +27,8 @@ ZIP 根目录只能有 `plugin.json` 和该等级的入口。`level` 是必填�
 1–3 级的 `calls` 必须为空。受限 Wasm 的输入限于宿主提供的数据，不提供文件、网络、进程、主动发送或 WASI 导入。3 级聊天内容类 provider 按各自 schema 接收当前消息、草稿、system/history 等已授权字段；额外字段按各插件自己的 `dataAccess` 授权投影。该协议不提供直接读取记忆的接口。旧 API、旧包和按次汇总接口已经停用。
 
 **4 级 Node 的完整系统权限与宿主 RPC 授权分开。** 4 级插件始终以当前 Windows 用户权限运行，`fs`、`fetch`、`child_process` 等 Node 系统能力本来就不受 `approvedProviders` / `approvedCalls` / `approvedDataAccess` 约束；部分授权只限制宿主数据投影和 `host.call` 能到达的能力，不把 Node 插件变成沙箱。1–3 级没有这层 Node 系统能力，但它们同样不是额外“等级权限”的叠加，只是受限 Wasm 运行时。
+
+4 级可提供 `agent.tool@1` 做联网查询，但 `calls` 必须为空，且须在 `settingsSchema` 声明布尔 `allowAgentQueries`。模型调用只传入校验后的工具参数与插件自己的设置；联网由 Node 的 `fetch` 完成，不得回显 Key 或以 4 级 Agent 工具名义调用其他宿主能力。
 
 ### 1.1 旧 Api 1–3 Wasm 的本地兼容
 

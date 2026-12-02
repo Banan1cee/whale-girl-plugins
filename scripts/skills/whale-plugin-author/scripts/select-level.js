@@ -4,13 +4,14 @@ function select(spec){
  if(!spec||typeof spec!=='object'||Array.isArray(spec))throw new Error('Requirement object required');
  const allowed=['kind','providers','calls','systemNeeds','unsupportedNeeds','optional'];
  for(const key of Object.keys(spec))if(!allowed.includes(key))throw new Error('Unknown requirement key: '+key);
- const floor={theme:0,'integer-tool':1,'text-tool':2,'agent-tool':2,chat:3}[spec.kind];
- if(floor===undefined)throw new Error('kind must be theme/integer-tool/text-tool/chat; clarify intent first');
- const providers=spec.providers??(spec.kind==='agent-tool'?['agent.tool@1']:floor===0?[]:floor<3?['tool.run@1']:[]),calls=spec.calls??[],system=spec.systemNeeds??[],missing=spec.unsupportedNeeds??[];
+ const floor={theme:0,'integer-tool':1,'text-tool':2,'agent-tool':2,'agent-tool-node':4,chat:3}[spec.kind];
+ if(floor===undefined)throw new Error('kind must be theme/integer-tool/text-tool/agent-tool/agent-tool-node/chat; clarify intent first');
+ const providers=spec.providers??(spec.kind==='agent-tool'||spec.kind==='agent-tool-node'?['agent.tool@1']:floor===0?[]:floor<3?['tool.run@1']:[]),calls=spec.calls??[],system=spec.systemNeeds??[],missing=spec.unsupportedNeeds??[];
  for(const [name,list] of Object.entries({providers,calls,system,missing}))if(!Array.isArray(list)||list.some(x=>typeof x!=='string'))throw new Error(name+' must be string array');
  if(system.some(x=>!['network','files','process'].includes(x)))throw new Error('Unknown system need; use unsupportedNeeds for a public-contract gap');
  if(spec.kind==='theme'&&(providers.length||calls.length||system.length))throw new Error('Theme cannot execute; split or clarify requirement');
  if(spec.kind==='agent-tool'&&(providers.length!==1||providers[0]!=='agent.tool@1'||calls.length||system.length))throw new Error('Agent tools require only agent.tool@1 with no host calls or system access');
+ if(spec.kind==='agent-tool-node'&&(providers.length!==1||providers[0]!=='agent.tool@1'||calls.length))throw new Error('Node Agent tools require only agent.tool@1 and no host calls');
  if(spec.kind==='chat'&&!providers.length)throw new Error('Choose actual chat extension point first');
  const gaps=[...missing,...providers.filter(x=>!registry.providers[x]),...calls.filter(x=>!registry.calls[x]||registry.calls[x].enabled===false)];
  let level=null;
