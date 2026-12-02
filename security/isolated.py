@@ -551,7 +551,10 @@ def verify_outcome(outcome, secret, entry, source, pin, registry=None):
         rule = declared.get(name)
         if not isinstance(rule, dict):
             raise Blocked('runtime_pin_abi_mismatch', 'pinned runtime has no provider schema: ' + name)
-        if not matches_schema(value, rule.get('outputSchema'), registry):
+        output_ok = matches_schema(value, rule.get('outputSchema'), registry)
+        pass_schema = rule.get('passSchema')
+        pass_ok = isinstance(pass_schema, str) and matches_schema(value, pass_schema, registry)
+        if not output_ok and not pass_ok:
             raise Blocked('invalid_capability_output', 'provider output fails the pinned schema: ' + name)
     checks = outcome.get('checks')
     if not isinstance(checks, dict) or not all(checks.get(name) is True for name in CHECK_NAMES):
