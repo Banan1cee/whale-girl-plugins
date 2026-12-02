@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "verified_at": "2026-12-02T13:09:45.660Z",
+  "verified_at": "2026-12-02T13:17:41.165Z",
   "method": "Local Docker Desktop linux/amd64 with pinned OCI digest, local host checkout and CI static verified package set.",
   "candidate_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
-  "adapter_sha256": "5dfe5302efe7c3c48641bb9c60f6fdb2244dfebbe7d18973f614c2ff24ea9acc",
+  "adapter_sha256": "525b6676dee3953ffb539e17545d3c7c4c11c027c37a08356b2047e49a0ea320",
   "result": {
     "schema": 1,
     "status": "passed",
@@ -18,7 +18,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.pre_reply@1"
         ],
@@ -34,7 +34,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.pre_reply@1",
           "task.tick@1",
@@ -52,7 +52,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.pre_reply@1",
           "task.tick@1",
@@ -70,7 +70,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "app.start@1",
           "app.stop@1",
@@ -89,7 +89,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.generate@1"
         ],
@@ -105,7 +105,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.before_send@1",
           "chat.pre_reply@1",
@@ -123,7 +123,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "tool.run@1"
         ],
@@ -139,7 +139,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.pre_reply@1",
           "chat.reply@1"
@@ -156,7 +156,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "agent.tool@1",
           "tool.run@1"
@@ -173,7 +173,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "agent.tool@1",
           "chat.before_send@1",
@@ -192,7 +192,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.pre_reply@1"
         ],
@@ -208,7 +208,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.generate@1",
           "chat.pre_reply@1",
@@ -226,7 +226,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.generate@1"
         ],
@@ -242,7 +242,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.pre_reply@1"
         ],
@@ -258,7 +258,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.generate@1",
           "chat.pre_reply@1",
@@ -277,7 +277,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.pre_reply@1",
           "chat.prompt@1",
@@ -296,7 +296,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "tool.run@1"
         ],
@@ -312,7 +312,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.before_send@1",
           "chat.prompt@1"
@@ -329,7 +329,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "chat.generate@1"
         ],
@@ -345,7 +345,7 @@
         "isolation": "container-no-network-read-only",
         "host_commit": "e91a7e4b37716266f2c17a02a74236f28f4e0a37",
         "image": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
-        "runtime_digest": "6c59473c146346da9866e90a8d915efafb81efa5d74b39f1ab002e5e71d8686c",
+        "runtime_digest": "673ad36e3cc3902800d337023f9add7414e2a260b66e0a793a7b21320d6c9807",
         "providers": [
           "app.start@1",
           "app.stop@1",

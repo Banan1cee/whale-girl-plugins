@@ -48,6 +48,7 @@ const REQUIRED_RUNTIME_FILES = Object.freeze([
   'src/services/isolatedRunner.js',
   'src/services/pluginProtocol.js',
   'src/services/pluginProtocolRegistry.json',
+  'src/services/pluginProcessManager.js',
   'src/services/pluginTaskAuthorization.js',
   'src/services/unifiedCapabilityDispatcher.js',
   'src/services/unifiedPluginRuntime.js',
