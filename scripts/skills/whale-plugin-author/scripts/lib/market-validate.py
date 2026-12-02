@@ -488,7 +488,12 @@ def _check_provides(manifest, registry, where, level):
         descriptor = provides[name]
         rule = registry['providers'][name]
         check(isinstance(descriptor, dict), f'{where}.provides.{name}: must be an object')
-        unknown = set(descriptor) - {'mode', 'scope', 'intervalSeconds'}
+        allowed_fields = {'mode', 'scope'}
+        if rule.get('intervalSeconds'):
+            allowed_fields.add('intervalSeconds')
+        if rule.get('priority'):
+            allowed_fields.add('priority')
+        unknown = set(descriptor) - allowed_fields
         check(not unknown, f'{where}.provides.{name}: unknown field {first(unknown)}')
         check(descriptor.get('mode') in rule.get('modes', []),
               f'{where}.provides.{name}: unsupported mode')
@@ -502,6 +507,14 @@ def _check_provides(manifest, registry, where, level):
         else:
             check('intervalSeconds' not in descriptor,
                   f'{where}.provides.{name}: intervalSeconds is not supported')
+        priority = rule.get('priority')
+        if priority:
+            value = descriptor.get('priority', 0)
+            check(type(value) is int and priority['minimum'] <= value <= priority['maximum'],
+                  f'{where}.provides.{name}: priority is out of range')
+        else:
+            check('priority' not in descriptor,
+                  f'{where}.provides.{name}: priority is not supported')
 
 
 AGENT_ARG_KEY = re.compile(r'^[a-zA-Z][a-zA-Z0-9_]{0,31}$')

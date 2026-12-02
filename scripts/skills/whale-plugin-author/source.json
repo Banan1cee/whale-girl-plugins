@@ -1,14 +1,14 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.0",
   "host": {
     "repo": "https://github.com/Banan1cee/whale_girl",
-    "commit": "50e4142f5ed04bd6ae9785f4d94515673b383048",
+    "commit": "9977484fbbfce4d0f7c88c259d47d96b1791c781",
     "path": "src/services/pluginProtocolRegistry.json",
-    "sha256": "7bc8898a81a62136c23d01f519f582daa6ee3d26a8678b4ffe50b54e18723990",
+    "sha256": "99e305735501bdc351a8e62778e0d5454e25ee96684f955c7c5f1156d308db94",
     "copiedAt": "2026-12-02",
-    "commitNote": "Synced to host merge 50e4142: 4-level Node agent tools may use approved host calls/dataAccess; added message.sendImage@1."
+    "commitNote": "同步 4.3.0 插件恢复接口：route/pass、受管进程、消息回执与受管转发、本轮语音、care 上下文及完整人设投影。"
   },
-  "marketCommit": "fb2331672241383c4769e9c616c21f252c99e485",
+  "marketCommit": "817c9a450fe2566667bb5dc8cb2bea9e85a5fab7",
   "upstream": [
     {
       "source": "scripts/plugin-cli.js",
@@ -18,7 +18,7 @@
     {
       "source": "src/services/pluginProtocol.js",
       "file": "scripts/lib/pluginProtocol.js",
-      "sha256": "0dd526c95b19eabecb221a5438eb3c641d18910b5210879eb77f43389ff6cc3d"
+      "sha256": "35d38da94ce050100cd871b694f5aad7dc603cbb174e404bdf0653115f86bde9"
     },
     {
       "source": "src/services/unifiedWasm.js",
@@ -28,7 +28,7 @@
     {
       "source": "src/services/pluginProtocolRegistry.json",
       "file": "scripts/lib/pluginProtocolRegistry.json",
-      "sha256": "5dbf021d2414660bde2a9396a0b5d3eb92cbada52e355445ca14a1d089d39312"
+      "sha256": "99e305735501bdc351a8e62778e0d5454e25ee96684f955c7c5f1156d308db94"
     },
     {
       "source": "docs/插件协议.md",
@@ -51,105 +51,93 @@
   "marketUpstream": [
     {
       "file": "validate.py",
-      "sha256": "a3e55af10353d072c56242417a286ca29ff5c2bd8309da7c84891eee3611cc10"
+      "sha256": "5093584af1ac46e81031ef0eff35311a8964abb4614081fa51c0a8c0a9dac9b1"
     },
     {
       "file": "protocol.json",
-      "sha256": "899976b0cc31755b5f9d7a201bd3a0a580d7c640b83af654db5ce2056cc239cc"
+      "sha256": "4b0c9a53789ac48ae6bacc42d6395626eb81bfd0e2143c04a5512e707875bdde"
     },
     {
       "file": "docs/submission.md",
-      "sha256": "11fcb305fd2bb2cfbd45bfbfceca1628fc548ff0881c99f83051d46a20a0f0fe"
+      "sha256": "3e3e7701f3c873161264b239727c24c3079ad48f3e7ffe35523c7a50c875a3d4"
     },
     {
       "file": "security/README.md",
-      "sha256": "64990583d95d577ced3caa7eb584e7d0826d44aa536193e453b1147fffca3285"
+      "sha256": "2cb18e4ce9be3013c3e2f24b41bcf07b5e4b78cd4560b707ba108be4fce262c2"
     },
     {
       "file": ".github/workflows/security.yml",
-      "sha256": "a389c7c0c8a34cf5e921538ffbc6e1c42e7c1875ef8898280580acbd7bc1407f"
+      "sha256": "a2192ad27a816204850a652370227dfcf36bf0a29419fbed4c10937f65561b2e"
     },
     {
       "file": ".github/workflows/index.yml",
-      "sha256": "047eb1f4653cc99dd0d65174b5400f99e6b287b39b90919c171deb8b7ac868c4"
+      "sha256": "739c76e9c093265ca36124108ddeda1f4fb4f4288303da1ec21d66281d0b6e86"
     },
     {
       "file": ".github/workflows/validate.yml",
-      "sha256": "b4801f6506f57b4f322d34fd9700ade0c0e0abb2accf00f9707321755bc8f261"
+      "sha256": "941c2a07df57b14f3e378487d511c492548c6b50576886e8a002451d02434ae5"
     }
   ],
   "contentHashes": {
-    "LICENSE": "7859fd3e0031dae28e146820427050c1976843048b4f43c7cb6ee0b241c8791c",
-    "SKILL.md": "6e075d81513102a0f195bd727e4c75171e5a53abe775d7d614db1db6c731c51e",
     "agents/openai.yaml": "d4b9011e6a30222b9413afb927a268e3f7c2296890e3a46d54c5108ad7446829",
-    "assets/templates/0/README.md": "cfed38f66bbe8c7219945f6bacc0b9f691de6b590e010e1638541b55a5a87056",
-    "assets/templates/0/market.json": "28e568e1f8914bfafdf4a86cf682a18ee759f5b433643182059a96c2d55126c0",
     "assets/templates/0/plugin.json": "db9ea0543ea814526393cb70e02935c32031bbd4513c655b1879399a8f01b610",
+    "assets/templates/0/README.md": "cfed38f66bbe8c7219945f6bacc0b9f691de6b590e010e1638541b55a5a87056",
     "assets/templates/0/test.js": "cd65bb3ffa7749da79ff2b84d967a586513a8399caecfe89bef02be34a8ba044",
     "assets/templates/0/theme.json": "527b95ae98c134d42fef697e5d57071d126dfa7d7d43c037def4d2419c914d1a",
-    "assets/templates/1/README.md": "00451dc54de6f51e9ed46a91809d5b2772cda3966143bb450c408bcd304194b4",
     "assets/templates/1/build-c.js": "41baeef07bb0f52dca1c8dba44dc4f5e5dc10598285de12fca9aff507c9e4b96",
     "assets/templates/1/build.js": "8b5ee52b8cf465ee7ff2cf34cb656881c90071a9acc5afb7283be67c862af984",
-    "assets/templates/1/market.json": "28e568e1f8914bfafdf4a86cf682a18ee759f5b433643182059a96c2d55126c0",
     "assets/templates/1/plugin.c": "b987d1487909bbea3fe113b645cb76604040fd5b8ed2dfd4b347ebc4945edda4",
     "assets/templates/1/plugin.json": "f8413cba0def729fc89f499c4acce592bd3cb57ea72f888e318d55adfa24088b",
+    "assets/templates/1/README.md": "00451dc54de6f51e9ed46a91809d5b2772cda3966143bb450c408bcd304194b4",
     "assets/templates/1/test.js": "0246078bbd94e4f8fc16f58da08dfbe7af75af8f1b80b1f12706c21fe057132f",
     "assets/templates/1/wasm-builder.js": "623807c2ee074c2122701b889c4870e04fac3332d021b30c4e074df422430339",
-    "assets/templates/2/README.md": "9f60ea373d63d41acd9c68b5abd4e0a69da801da09a06195c06c522c871aeaac",
     "assets/templates/2/build-c.js": "41baeef07bb0f52dca1c8dba44dc4f5e5dc10598285de12fca9aff507c9e4b96",
     "assets/templates/2/build.js": "b365fd842194bbcea00f944fc3a9b2e94d834ea92b908ae868183c5189c5fb56",
-    "assets/templates/2/market.json": "28e568e1f8914bfafdf4a86cf682a18ee759f5b433643182059a96c2d55126c0",
     "assets/templates/2/plugin.c": "17467a3c2cf80e079c65213084875f0b83bbaec7e95da87717d49fa48dab29e5",
     "assets/templates/2/plugin.json": "db9505eb99a6a1872243696933bc964e90f47c7d6dda0f8e236a7d3878d496c6",
+    "assets/templates/2/README.md": "9f60ea373d63d41acd9c68b5abd4e0a69da801da09a06195c06c522c871aeaac",
     "assets/templates/2/test.js": "c526c76f76344fc6878dbc93e6b6ccbb630718bdf3cf75562207e7f60de6ae14",
     "assets/templates/2/wasm-builder.js": "623807c2ee074c2122701b889c4870e04fac3332d021b30c4e074df422430339",
-    "assets/templates/3/README.md": "51524447fbd0dc0102bdc46cefa238fd25859d3c8ad1a7e4cffd06b941f553e6",
     "assets/templates/3/build-c.js": "41baeef07bb0f52dca1c8dba44dc4f5e5dc10598285de12fca9aff507c9e4b96",
     "assets/templates/3/build.js": "9c9a223eb5d28d5ee6e1a251706ba430b854b26eeb7ec37b82b3c0211b8d3c78",
-    "assets/templates/3/market.json": "28e568e1f8914bfafdf4a86cf682a18ee759f5b433643182059a96c2d55126c0",
     "assets/templates/3/plugin.c": "de4805682d1c64a8d0b9365582d482cb692acc944ced0ff79b1bd83ad4c9d1b6",
     "assets/templates/3/plugin.json": "fd46c5d0f244660428f7e9aff260f73a360541bedb47a12f816132fe613cc0ce",
+    "assets/templates/3/README.md": "51524447fbd0dc0102bdc46cefa238fd25859d3c8ad1a7e4cffd06b941f553e6",
     "assets/templates/3/test.js": "63a6b4a2c8c3c3782161f9922902cace762eb1e928da1e922bba1863977b45b7",
     "assets/templates/3/wasm-builder.js": "623807c2ee074c2122701b889c4870e04fac3332d021b30c4e074df422430339",
-    "assets/templates/4/README.md": "3ba682ec4f01ef52435867747f8ddb82b55b29a6504a2093afb7cec60a04ce62",
-    "assets/templates/4/market.json": "28e568e1f8914bfafdf4a86cf682a18ee759f5b433643182059a96c2d55126c0",
     "assets/templates/4/plugin.js": "a6d6f624320032e8f69d0f07a34922db38a74a74e4161327a8aef368553674c0",
     "assets/templates/4/plugin.json": "c7d09b9bc2615962dd49ba5ed6743650c1d97ddb2c67d44abc58be14ad295a9e",
+    "assets/templates/4/README.md": "3ba682ec4f01ef52435867747f8ddb82b55b29a6504a2093afb7cec60a04ce62",
     "assets/templates/4/test.js": "015c24757f6207a4471cc07387e9c1d091af8e17b5e4cd39ff7eb1c3c7f0863e",
-    "assets/templates/agent-tool-node/README.md": "f3f718570cfa18e4d385dba53744aff168be952c1f8ca3bc9592f68329e9166b",
-    "assets/templates/agent-tool-node/market.json": "28e568e1f8914bfafdf4a86cf682a18ee759f5b433643182059a96c2d55126c0",
-    "assets/templates/agent-tool-node/plugin.js": "82dda24307965f2f1768c3c0a07b848d3bdcb238150715ef72a1c846aad5f4b7",
-    "assets/templates/agent-tool-node/plugin.json": "0301620cb6eb9c9ab2564a97940883f421c770c3da49679cb77bde3c53153970",
-    "assets/templates/agent-tool-node/test.js": "6fd09f1b575279184ed807a7edead5f9e22ebffc536becc7eedf90c84eebe51b",
-    "assets/templates/agent-tool/README.md": "d49e2a30b503b15a46a4fbd37c44694f35a5d561173ffaae0b56499898475e29",
-    "assets/templates/agent-tool/build.js": "b3c9cba1e942c1078cc0ee0f9d0490d19ee66d508699e13958cbc236bb18ee13",
-    "assets/templates/agent-tool/market.json": "28e568e1f8914bfafdf4a86cf682a18ee759f5b433643182059a96c2d55126c0",
-    "assets/templates/agent-tool/plugin.json": "ccd420ee3e163aef47b2891acf50fda8f9ea740860950fe2fad25a9f52f6120d",
-    "assets/templates/agent-tool/test.js": "5a9c437795be62aa0736f1b32819b6781bec1cbc2517b8fd41b51f9c9bd9e971",
     "assets/templates/host-tool/plugin.js": "be5b964ddbc57f3caa21d5b461cd21391347dbc4749af3536478c747ad6d79f2",
     "assets/templates/host-tool/plugin.json": "f4cab12748fe38d4b62ccd1e3d2889b5224031bee2c78aec3cb00226090eef0b",
     "assets/templates/host-tool/test.js": "67fa42f0cebfb2dd289b40f6c79d19cbad753f93912452d0ae79d33f3ea431f8",
     "assets/templates/scheduled-task/plugin.js": "432a36206c676d24cb797f790569893539c4f0365568aed848604ec64eccd729",
     "assets/templates/scheduled-task/plugin.json": "d812b6af0d9596a17d8d421ac8f9a339d49729883cdf3ca2f9139e53510d51ff",
     "assets/templates/scheduled-task/test.js": "2daa4d74c3c49a32ecb54cebaecdc4ca52fae2a7092853d4d4d8b3258d8444ed",
-    "protocol.json": "899976b0cc31755b5f9d7a201bd3a0a580d7c640b83af654db5ce2056cc239cc",
-    "references/agent-tools.md": "aa8eadb6124352e506b6afc3edb7ce69e8d89d15c253538fda593680bb28447d",
-    "references/market.md": "1a8274fe50d3a2956d4ccb66966afa3b220dc22b20eb818d21094290fea2432f",
+    "LICENSE": "7859fd3e0031dae28e146820427050c1976843048b4f43c7cb6ee0b241c8791c",
+    "protocol.json": "4b0c9a53789ac48ae6bacc42d6395626eb81bfd0e2143c04a5512e707875bdde",
+    "references/market.md": "8e8222d74c89df9f7597398a4a5a6548d037c33267c57b03a128268f221da91b",
     "references/protocol.md": "bf13f839da6efaf48029ea73b3d7f796d9ae98257a3eb541877cf5b582963feb",
     "references/workflow.md": "4fe51253e4c5f688c8673b17418bbe562610dee6526c3c057629bbb1163f0f5e",
-    "scripts/__pycache__/install.cpython-313.pyc": "353b2521cd15ef6538a3c022139ed02ad361c7f1a22baa23989dcbfdb0938c0d",
     "scripts/author.js": "4d2e1dfeefe999c1ae0eb5a59f0e6fa7372dada32fe9577846e3e7f89befb08a",
     "scripts/install.py": "9a273375ef6b448f4c985096645bc3b3074910de4f024d3cd587fe90ecfef0ee",
-    "scripts/lib/host-cli.js": "817e641a0752a89c40580aa6e48cab64ac86117180969551afd1eb97eb29d7a2",
-    "scripts/lib/market-validate.py": "a3e55af10353d072c56242417a286ca29ff5c2bd8309da7c84891eee3611cc10",
-    "scripts/lib/pluginProtocol.js": "baa6473cdba3fff01bbef22ece89a72d5771a99d2623a15fc7f60484eb891091",
-    "scripts/lib/pluginProtocolRegistry.json": "7bc8898a81a62136c23d01f519f582daa6ee3d26a8678b4ffe50b54e18723990",
-    "scripts/lib/protocol.json": "899976b0cc31755b5f9d7a201bd3a0a580d7c640b83af654db5ce2056cc239cc",
+    "scripts/lib/host-cli.js": "dc4c7d214a30959811fabc89e059de3dcbd1cfa270aebb275563220892e8a789",
+    "scripts/lib/market-validate.py": "b9ccb6275000ac9c2c676a5b9ed7db77931e120f29673d8e4e0744d98d6da0a3",
+    "scripts/lib/pluginProtocol.js": "35d38da94ce050100cd871b694f5aad7dc603cbb174e404bdf0653115f86bde9",
+    "scripts/lib/pluginProtocolRegistry.json": "99e305735501bdc351a8e62778e0d5454e25ee96684f955c7c5f1156d308db94",
+    "scripts/lib/protocol.json": "4b0c9a53789ac48ae6bacc42d6395626eb81bfd0e2143c04a5512e707875bdde",
     "scripts/lib/unifiedWasm.js": "e260492054462a4ebad784a52c639af2b7b10fdcb315547ff20e9a7336cf044a",
     "scripts/market-check.py": "5d0732a841b205522d5b160efe41ef32dd45275eadffe80f705f24cf0aec788c",
     "scripts/select-level.js": "1ef779e2793457fbc9a83ec8a74d0b2f15ec1512e3f87150469d49f6cdf76bc9",
     "scripts/verify-sources.js": "03847a43fd6d82383ee2df21093541d47a58cc8899229ef8288ac0426847bd48",
-    "verification.json": "fe33a2055a3e83edc42633193a95811f6267684f770b6bce1dad742b9b4939d9"
+    "SKILL.md": "a6eb0084dc6af76310798a9701b97fa7a6391038d5f4560a0b343c05490d90f1",
+    "verification.json": "fe33a2055a3e83edc42633193a95811f6267684f770b6bce1dad742b9b4939d9",
+    "assets/templates/agent-tool/build.js": "b3c9cba1e942c1078cc0ee0f9d0490d19ee66d508699e13958cbc236bb18ee13",
+    "assets/templates/agent-tool/plugin.json": "ccd420ee3e163aef47b2891acf50fda8f9ea740860950fe2fad25a9f52f6120d",
+    "assets/templates/agent-tool/README.md": "d49e2a30b503b15a46a4fbd37c44694f35a5d561173ffaae0b56499898475e29",
+    "assets/templates/agent-tool/test.js": "5a9c437795be62aa0736f1b32819b6781bec1cbc2517b8fd41b51f9c9bd9e971",
+    "references/agent-tools.md": "aa8eadb6124352e506b6afc3edb7ce69e8d89d15c253538fda593680bb28447d"
   },
   "maintenancePathReason": "Trusted gate allows scripts/ maintenance paths, not a new top-level skills/ directory; no gate changes."
 }

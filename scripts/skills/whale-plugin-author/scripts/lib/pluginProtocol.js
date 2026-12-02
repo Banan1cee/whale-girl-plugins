@@ -97,7 +97,8 @@ function compareVersion(left, right) {
   return 0;
 }
 
-const descriptorKeys = rule => ['mode', 'scope', ...(rule.intervalSeconds ? ['intervalSeconds'] : [])];
+const descriptorKeys = rule => ['mode', 'scope', ...(rule.intervalSeconds ? ['intervalSeconds'] : []),
+  ...(rule.priority ? ['priority'] : [])];
 
 function validateProviderInterval(rule, descriptor) {
   const value = descriptor.intervalSeconds;

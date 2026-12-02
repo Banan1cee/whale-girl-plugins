@@ -35,6 +35,8 @@ python <skill-installer>/scripts/install-skill-from-github.py --repo Banan1cee/w
 
 README ≤64 KiB；图片最多8张、每张≤2 MiB；market.json 只允许 readme/images/donation。精确格式由工具校验。默认 README.md；设置、预览、运行都在插件卡片设置，不新增启动器入口。
 
+`plugin.json.description` 会进入市场卡片，只展示前 30 个 Unicode 文本元素；超过 30 字时显示前 29 字加省略号。核心用途写在前 30 字，完整说明放在 README。
+
 `market.json` 初始化时只声明 README；需要图文预览或捐赠时再补：
 
 ```json

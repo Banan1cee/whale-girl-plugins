@@ -171,11 +171,17 @@ function manifestFrom(raw) {
     check(level.providers.includes(name), `未知 provider ${label(name)}`);
     const rule = registry.providers[name];
     const field = `provides[${label(name)}]`;
-    unknownFields(descriptor, ['mode', 'scope', ...(rule.intervalSeconds ? ['intervalSeconds'] : [])], field);
+    unknownFields(descriptor, ['mode', 'scope', ...(rule.intervalSeconds ? ['intervalSeconds'] : []),
+      ...(rule.priority ? ['priority'] : [])], field);
     check(rule.modes.includes(descriptor.mode), `${field}.mode 不受支持`);
     check(rule.scopes.includes(descriptor.scope), `${field}.scope 不受支持`);
     if (owns(descriptor, 'intervalSeconds')) {
       check(boundedInt(descriptor.intervalSeconds, rule.intervalSeconds.min, rule.intervalSeconds.max), `${field}.intervalSeconds 超出范围`);
+    }
+    if (rule.priority) {
+      const priority = owns(descriptor, 'priority') ? descriptor.priority : 0;
+      check(Number.isInteger(priority) && priority >= rule.priority.minimum && priority <= rule.priority.maximum,
+        `${field}.priority 超出范围`);
     }
   }
   check(distinct(manifest.calls) && manifest.calls.every(name => typeof name === 'string' && level.calls.includes(name)),
