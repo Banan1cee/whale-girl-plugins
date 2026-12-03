@@ -1,0 +1,72 @@
+{
+  "format": "whale-plugin/1",
+  "level": 4,
+  "id": "whale-cross-chat-memory",
+  "name": "跨窗记忆",
+  "author": "墨雨",
+  "version": "1.9.3",
+  "minAppVersion": "4.3.0",
+  "description": "和鲸鲸私聊时，只要你提到某个群，它就能想起那个群最近聊了什么，并当成自己看到的事来说。其它窗口完全不受影响；不联网、不发消息、不写进鲸鲸的长期记忆。",
+  "entry": "plugin.js",
+  "runtime": "node-full",
+  "provides": {
+    "chat.prompt@1": {
+      "mode": "enhance",
+      "scope": "all"
+    },
+    "chat.received@1": {
+      "mode": "observe",
+      "scope": "all"
+    },
+    "tool.run@1": {
+      "mode": "tool",
+      "scope": "manual"
+    }
+  },
+  "calls": [
+    "memory.recent@1"
+  ],
+  "dataAccess": [
+    "model.prompt"
+  ],
+  "settingsSchema": {
+    "type": "object",
+    "properties": {
+      "masterWxid": {
+        "type": "string",
+        "maxLength": 120,
+        "title": "主人微信号 wxid（填 id，不是昵称）",
+        "description": "填主人自己的微信号 id（形如 wxid_xxxxxxxx）。不要填昵称/备注名——插件只比对 wxid 且要求完全相等，填昵称会静默失效（看着已配置但永远不注入）。不知道自己的 id：手动运行本插件的工具，输入 {\"action\":\"list\"}，找你自己说过话的那个私聊，看它的 lastSenderId。留空 = 完全不注入、不调用任何宿主能力。"
+      },
+      "maxChats": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "title": "最多会话数",
+        "description": "每轮最多读取几个其他会话，默认 20，上限 50（受宿主单次 64 次调用预算约束）"
+      },
+      "perChatLimit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30,
+        "title": "每个群给几条",
+        "description": "每个群读取的最近条数，默认 5，上限 30。越少越省上下文。"
+      },
+      "groupWhitelist": {
+        "type": "string",
+        "maxLength": 500,
+        "title": "只取哪些群（群名或群 id，逗号分隔）",
+        "description": "只从这些会话里取记录；留空 = 所有已登记的会话。填群名即可，例如「示例群」。"
+      },
+      "maxChars": {
+        "type": "integer",
+        "minimum": 500,
+        "maximum": 60000,
+        "title": "注入字符上限",
+        "description": "追加区块自身字符上限，默认 4000；超出按整行裁剪并标注截断"
+      }
+    },
+    "additionalProperties": false
+  },
+  "executionTimeoutMs": 30000
+}
