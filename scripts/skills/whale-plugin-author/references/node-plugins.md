@@ -16,7 +16,7 @@ exports.providers = {
 };
 ```
 
-对应清单需要声明 `tool.run@1: { "mode": "tool", "scope": "manual" }` 和 `calls: ["status.read@1"]`。完整示例见 [tool-node](../../../../examples/whale-plugin-v5/tool-node/)。每个 handler 的输入、输出和上下文以注册表及固定运行时为准，不能沿用其他协议的字段。
+对应清单需要声明 `tool.run@1: { "mode": "tool", "scope": "manual" }` 和 `calls: ["status.read@1"]`。完整示例见 [host-tool](../assets/templates/host-tool/)。每个 handler 的输入、输出和上下文以注册表及固定运行时为准，不能沿用其他协议的字段。
 
 在 `protocol.json` 中先看 `registry.calls[能力]` 的 `inputSchema` / `outputSchema`，再查 `registry.schemas` 对应定义。`host.call` 的第二参数是该 schema 要求的对象。多字段、缺字段、未声明调用、被禁用能力或超时都可能失败，代码应处理错误并返回合法输出。
 
@@ -33,7 +33,7 @@ exports.providers = {
 
 ## 系统访问和授权
 
-外部 CLI、文件和网络依赖要写清用途、安装方式及失败处理；不要监听端口、调用宿主 `/api/*` 或直接读取宿主配置来代替声明能力。不要在包中放 API Key、聊天记录、Cookie 或用户目录。需要第三方代码时构建成单个入口；宿主不会替插件执行 npm 安装脚本。
+外部 CLI、文件和网络依赖要写清用途、安装方式及失败处理；不要自行监听端口、调用宿主 `/api/*` 或直接读取宿主配置来代替声明能力；需要转发服务时使用已声明的 relay.* 受管能力，边界见 [当前宿主能力](host-capabilities.md)。不要在包中放 API Key、聊天记录、Cookie 或用户目录。需要第三方代码时构建成单个入口；宿主不会替插件执行 npm 安装脚本。
 
 设置、提示词、历史与写入能力分别声明并测试。不要在停用、撤权或取消后继续发送、重试或重放请求。启停回调不能代替故障恢复设计，进程异常退出时不保证收到正常 stop。
 

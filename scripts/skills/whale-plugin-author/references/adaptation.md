@@ -1,6 +1,6 @@
 # 现有插件适配与验收
 
-目标是为鲸鲸 4.3 交付真实可安装的 `whale-plugin/1` 包，而不是只改清单名称。历史兼容说明统一放在 [根 README](../../../../README.md#历史兼容说明)；本指南只描述当前实现的适配流程。
+目标是为鲸鲸 4.3 交付真实可安装的 `whale-plugin/1` 包，而不是只改清单名称。历史兼容说明统一放在 [根 README](https://github.com/Banan1cee/whale-girl-plugins/blob/main/README.md#历史兼容说明)；本指南只描述当前实现的适配流程。
 
 ## 按行为选级
 

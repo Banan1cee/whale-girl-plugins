@@ -32,7 +32,7 @@ node scripts/submit.js plugins/<id>
 
 `python validate.py` 校验的是当前工作区已经存在的目录，不能代替对未入目录的新包检查。`build-index.js --check` 仅检查已提交目录是否同步，新投稿目录尚未由 CI 生成时可能报告漂移，不是让作者提交目录补丁。
 
-ZIP 根目录只能是清单和等级入口。可执行插件不需要另写 provenance 或作者签名文件；来源与包哈希由可信门禁报告绑定。人设包的独立格式说明集中在 [根 README](../../../../README.md#人设包)。
+ZIP 根目录只能是清单和等级入口。可执行插件不需要另写 provenance 或作者签名文件；来源与包哈希由可信门禁报告绑定。人设包的独立格式说明集中在 [根 README](https://github.com/Banan1cee/whale-girl-plugins/blob/main/README.md#人设包)。
 
 ## 提交 PR
 
@@ -51,6 +51,6 @@ PR 写明最低客户端、等级、provides/calls、数据访问、构建步骤
 
 可信 `pull_request_target` 使用 base 的检查器，将候选文件作为数据读取。目录由可信生成器派生；静态检查通过后，1–4 级在固定镜像和固定宿主运行时中隔离测试。不可用或失败时门禁拒绝通过；0 级只做静态检查。
 
-CI 通过后仍须维护者审核合并。main 合并后自动生成目录和评论入口、同步下载资产，并对通过检查的包哈希签署。流程和校验的详细边界见 [检测说明](../../../../security/README.md)。
+CI 通过后仍须维护者审核合并。main 合并后自动生成目录和评论入口、同步下载资产，并对通过检查的包哈希签署。流程和校验的详细边界见 [检测说明](https://github.com/Banan1cee/whale-girl-plugins/blob/main/security/README.md)。
 
 已发布同版本包不可覆盖或删除。修复必须升版本；撤回不等于重写历史包。设置、状态迁移和客户端重新授权要在版本说明中写明。

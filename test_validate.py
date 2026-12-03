@@ -825,15 +825,16 @@ class V5Tests(unittest.TestCase):
         self.publish_ok(base_manifest(calls=['message.sendCover@1']))
         self.assertEqual(validate(self.root), 1)
 
-    def test_image_send_call_is_registered_without_local_paths(self):
+    def test_image_send_call_supports_local_file_or_remote_url(self):
         document = json.loads((self.root / 'protocol.json').read_text(encoding='utf-8'))
         registry = document['registry']
         self.assertIn('message.sendImage@1', registry['levels']['4']['calls'])
         self.assertEqual(registry['calls']['message.sendImage@1']['inputSchema'],
                          'message.sendImage.input@1')
         schema = registry['schemas']['message.sendImage.input@1']
-        self.assertEqual(schema['required'], ['chatId', 'url'])
-        self.assertEqual(set(schema['properties']), {'chatId', 'url', 'name', 'chatType'})
+        self.assertEqual(schema['required'], ['chatId'])
+        self.assertEqual(set(schema['properties']), {'chatId', 'url', 'file', 'name', 'chatType'})
+        self.assertEqual(schema['properties']['file'], {'type': 'string', 'minLength': 1, 'maxLength': 400})
         self.assertFalse(schema['additionalProperties'])
         self.publish_ok(base_manifest(calls=['message.sendImage@1']))
         self.assertEqual(validate(self.root), 1)

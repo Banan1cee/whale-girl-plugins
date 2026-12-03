@@ -1,6 +1,8 @@
 ---
 name: whale-plugin-author
 description: 制作、测试、打包鲸鲸 whale-plugin/1 的 0–4 级插件与主题，低等级优先；提供独立作者工具、市场投稿流程及公开能力不足时的定向源码调查。用于插件创作，不用于未经授权修改宿主。
+metadata:
+  version: 1.1.1
 ---
 
 # 鲸鲸插件作者
@@ -19,12 +21,13 @@ description: 制作、测试、打包鲸鲸 whale-plugin/1 的 0–4 级插件�
 
 ## 按需读取
 
-- [协议参考](references/protocol.md)：ABI、清单、授权、生命周期；机器契约见 `protocol.json` 的 registry。该文档基于固定上游版本，历史市场状态已修正，来源和改动见 source.json。
+- [协议参考](references/protocol.md)：ABI、清单、授权、生命周期；机器契约见 `protocol.json` 的 registry。文档随市场维护，机器契约和纯校验模块来自 source.json 标记的同一宿主提交。
 - [Agent 查询工具](references/agent-tools.md)：2 级受限 Wasm 与 4 级 Node 的 `agent.tool@1` 清单、授权边界和模板。
+- [当前宿主能力与边界](references/host-capabilities.md)：route/pass、图片、记忆、人设、进程、转发及设置控件。
 - [制作与测试](references/workflow.md)：独立命令、源码构建、字段查询、排错和交付。
 - [市场与安装](references/market.md)：skill 安装、投稿、CI、审核、上架与更新。
 
-不要凭记忆写字段或固定能力数量。通过 `protocol.json` 查询 provider/call 对应的 schema；未登记就不支持。
+先区分宿主 main 开发契约与正式客户端版本；快照里有能力不代表已发布的旧客户端可用，不降低 minAppVersion 来绕过。不要凭记忆写字段或固定能力数量。通过 `protocol.json` 查询 provider/call 对应的 schema；未登记就不支持。
 
 ## 执行
 
@@ -33,7 +36,7 @@ description: 制作、测试、打包鲸鲸 whale-plugin/1 的 0–4 级插件�
 3. 用项目 build/test 验证真实行为，另跑 author 的 test、market-check、pack、trial。后四者均为静态，不安装、不授权、不执行插件；Wasm 编译检查不实例化。
 4. 插件安装 ZIP 只有清单和等级入口；源码、测试、README、`market.json` 与展示图片留在作者项目。需要展示图片时把文件放进插件目录并列入 `market.json.images`，README 引用本地图片时也必须先列入；作者提供合法爱发电主页时才写 `donation.afdian`，只接受 `https://afdian.com/a/<名称>`，不要填占位链接。`plugin.json.description` 的市场卡片只展示前 30 个 Unicode 文本元素，超过时显示前 29 字加省略号，核心用途必须放在前 30 字。
 5. 需要聊天模型按需查插件自带数据时用 `agent-tool` / 2 级 `agent.tool@1`；需要联网查询时用 `agent-tool-node` / 4 级 `agent.tool@1`。不要把手动 `tool.run@1` 误当成 Agent 接口。
-6. 交付等级、声明用途、数据/系统权限、构建命令、ZIP SHA-256、测试证据和未验证项。queued/submitted/confirmed:false 不是微信送达。
+6. 交付等级、声明用途、数据/系统权限、构建命令、ZIP SHA-256、测试证据和未验证项。queued/submitted/confirmed:false 不是微信送达。需要路由组合时优先核对 route/pass，不把多个 replace 当成可串联。
 
 默认不安装启用插件、不真实发送、不投稿、不推送、不修改宿主。要求制作不等于授权这些行为。行为测试只运行已检查的本地作者代码，用合成数据和假 host.call；第三方插件测试先确认风险，不能把 Node vm 当沙箱。
 

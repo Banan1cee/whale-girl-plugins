@@ -4,11 +4,21 @@ const root=path.resolve(__dirname,'..'),source=path.join(root,'scripts/skills/wh
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'whale-skill-中文 空格-'));
 const skill=path.join(temp,'installed-skill');fs.cpSync(source,skill,{recursive:true});
 const cli=path.join(skill,'scripts/author.js');let checks=0;
+for (const file of ['SKILL.md', ...fs.readdirSync(path.join(skill, 'references')).filter(name => name.endsWith('.md')).map(name => 'references/' + name)]) {
+ const markdown = fs.readFileSync(path.join(skill, file), 'utf8').replace(/```[\s\S]*?```/g, '');
+ for (const [, link] of markdown.matchAll(/!?\[[^\]]*\]\(([^\s)]+)\)/g)) {
+  const target = link.split('#')[0];
+  if (!target || /^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+  const resolved = path.resolve(skill, path.dirname(file), decodeURIComponent(target));
+  assert.ok(resolved.startsWith(skill + path.sep) && fs.existsSync(resolved), `${file}: standalone link ${link}`); checks++;
+ }
+}
+
 function run(file,args=[],ok=true){const r=cp.spawnSync(process.execPath,[file,...args],{encoding:'utf8',cwd:temp,timeout:15000});assert.equal(r.status===0,ok,`${file} ${args.join(' ')}\n${r.stdout}\n${r.stderr}`);checks++;return r;}
 const select=require(path.join(skill,'scripts/select-level')).select;
 for(const [spec,level] of [[{kind:'theme'},0],[{kind:'integer-tool'},1],[{kind:'text-tool'},2],[{kind:'agent-tool'},2],[{kind:'agent-tool-node',systemNeeds:['network']},4],[{kind:'chat',providers:['chat.prompt@1']},3],[{kind:'chat',providers:['chat.pre_reply@1']},3],[{kind:'text-tool',systemNeeds:['network']},4],[{kind:'text-tool',calls:['status.read@1']},4]]){assert.equal(select(spec).level,level);checks++;}
 assert.deepEqual(select({kind:'agent-tool'}).required.providers,['agent.tool@1']);assert.throws(()=>select({kind:'agent-tool',systemNeeds:['network']}));checks+=2;
-assert.deepEqual(select({kind:'agent-tool-node',systemNeeds:['network']}).required.providers,['agent.tool@1']);assert.throws(()=>select({kind:'agent-tool-node',calls:['status.read@1']}));checks+=2;
+assert.deepEqual(select({kind:'agent-tool-node',systemNeeds:['network']}).required.providers,['agent.tool@1']);assert.equal(select({kind:'agent-tool-node',calls:['status.read@1']}).level,4);checks+=2;
 assert.equal(select({kind:'text-tool',unsupportedNeeds:['custom launcher sidebar']}).needsSourceInvestigation,true);
 assert.equal(select({kind:'text-tool',calls:['message.submit@1']}).needsSourceInvestigation,true);
 const optional=select({kind:'text-tool',optional:{systemNeeds:['network']}});assert.equal(optional.level,2);assert.equal(optional.withOptional.level,4);assert.equal(optional.optionalTradeoff,true);

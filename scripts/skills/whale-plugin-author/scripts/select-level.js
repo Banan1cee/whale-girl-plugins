@@ -11,7 +11,7 @@ function select(spec){
  if(system.some(x=>!['network','files','process'].includes(x)))throw new Error('Unknown system need; use unsupportedNeeds for a public-contract gap');
  if(spec.kind==='theme'&&(providers.length||calls.length||system.length))throw new Error('Theme cannot execute; split or clarify requirement');
  if(spec.kind==='agent-tool'&&(providers.length!==1||providers[0]!=='agent.tool@1'||calls.length||system.length))throw new Error('Agent tools require only agent.tool@1 with no host calls or system access');
- if(spec.kind==='agent-tool-node'&&(providers.length!==1||providers[0]!=='agent.tool@1'||calls.length))throw new Error('Node Agent tools require only agent.tool@1 and no host calls');
+ if(spec.kind==='agent-tool-node'&&!providers.includes('agent.tool@1'))throw new Error('Node Agent tools require agent.tool@1; composed providers and calls still follow the registry');
  if(spec.kind==='chat'&&!providers.length)throw new Error('Choose actual chat extension point first');
  const gaps=[...missing,...providers.filter(x=>!registry.providers[x]),...calls.filter(x=>!registry.calls[x]||registry.calls[x].enabled===false)];
  let level=null;

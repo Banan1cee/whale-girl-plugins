@@ -3,7 +3,7 @@ name: author-skill
 on:
   push:
     branches: [main]
-    paths: ['scripts/skills/**', 'tests/author-skill.test.js', 'tests/test_skill_install.py', '.github/workflows/author-skill.yml', 'protocol.json', 'validate.py']
+    paths: ['scripts/skills/**', 'tests/author-skill.test.js', 'tests/author-skill-rules.test.js', 'tests/sync-plugin-protocol.test.js', 'scripts/sync-plugin-protocol.js', 'tests/test_skill_install.py', '.github/workflows/author-skill.yml', 'protocol.json', 'validate.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,4 +26,6 @@ jobs:
           python-version: '3.12'
       - run: node scripts/skills/whale-plugin-author/scripts/verify-sources.js .
       - run: node tests/author-skill.test.js
+      - run: node tests/author-skill-rules.test.js
+      - run: node tests/sync-plugin-protocol.test.js
       - run: python -X utf8 tests/test_skill_install.py

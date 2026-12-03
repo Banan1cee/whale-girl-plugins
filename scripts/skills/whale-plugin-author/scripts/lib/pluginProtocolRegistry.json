@@ -2060,6 +2060,11 @@
           "minLength": 1,
           "maxLength": 2048
         },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
         "name": {
           "type": "string",
           "maxLength": 80
@@ -2073,8 +2078,7 @@
         }
       },
       "required": [
-        "chatId",
-        "url"
+        "chatId"
       ],
       "additionalProperties": false
     },

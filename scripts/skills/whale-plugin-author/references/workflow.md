@@ -30,7 +30,7 @@ node <skill>/scripts/author.js trial <ZIP>
 
 4 级 exports.providers 与 provides 键逐字相同。host.call 按 calls/schema 声明；不能访问 /api/* 作为 SDK。host-tool、scheduled-task 示例可手动复制到新项目并改 ID，其测试使用假 host，无真实网络/调度。普通字符串工具优先 2 级，不因 Node 示例容易改就用 4 级。
 
-设置 schema 不支持 default 时在实现中用缺省值并写进 README；测试缺省、有效修改和非法输入。需要 system/history 才申请 model.prompt/chat.history，以快照和校验器实际约束为准。
+设置 schema 不支持 default，在实现中用缺省值并写进 README；测试缺省、有效修改和非法输入。需要 system/history 才申请 model.prompt/chat.history，以快照和校验器实际约束为准。
 
 ## 检查证据与限制
 
@@ -44,7 +44,7 @@ market-check 复用固定市场校验器，检查本地清单、入口、主题 
 
 ## 维护
 
-source.json 记录 host 固定提交与市场来源；scripts/verify-sources.js 验证随包文件摘要；维护 CI 再传市场仓库目录检查 owning protocol/validator 漂移。更新时先比较市场 protocol.json 与官方宿主注册表；显式更新快照、对应纯校验模块和原文，再跑全套测试并重建 source 摘要。不要普通制作时自动更新协议。工具包版本独立于宿主版本，不改宿主 EXE 或版本号。
+source.json 记录 host 固定提交与市场来源；scripts/verify-sources.js 验证随包文件摘要；维护 CI 再传市场仓库目录检查 owning protocol/validator 漂移。维护者先 fetch 宿主 main 并核对待合并 PR，再在市场仓库运行 `node scripts/sync-plugin-protocol.js <宿主绝对目录> origin/main`；脚本从固定 Git 提交读取注册表、清单校验和 Wasm 模块，忽略宿主未提交文件，更新全部发布文件的 LF 摘要。人工对照当前宿主和市场更新文档及 verification.json 后重跑同步、完整性和回归测试。宿主已删除旧 CLI/协议文档，不重建它们；source.upstream 的历史文档与 CLI 条目各自保留原 commit。不要普通制作时自动更新协议。工具包版本独立于宿主版本，不改宿主 EXE 或版本号。
 
 ## 可执行等级预检
 

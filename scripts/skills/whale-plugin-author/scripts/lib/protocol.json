@@ -1,11 +1,11 @@
 {
   "_source": {
     "repo": "https://github.com/Banan1cee/whale_girl",
-    "commit": "9977484fbbfce4d0f7c88c259d47d96b1791c781",
+    "commit": "15082ec94f75c1615835b4aaaf0f1308d6118aae",
     "path": "src/services/pluginProtocolRegistry.json",
-    "sha256": "99e305735501bdc351a8e62778e0d5454e25ee96684f955c7c5f1156d308db94",
-    "copiedAt": "2026-12-02",
-    "commitNote": "同步 4.3.0 插件恢复接口：route/pass、受管进程、消息回执与受管转发、本轮语音、care 上下文及完整人设投影。"
+    "sha256": "719cf32a60071cd180c95e1253ed6fd53e415c9ab15a007f78507a88a2603f30",
+    "copiedAt": "2026-12-03",
+    "commitNote": "同步固定宿主提交的注册表、清单校验与受限 Wasm 实现；作者文档按当前市场规则维护。"
   },
   "registry": {
     "format": "whale-plugin/1",
@@ -2069,6 +2069,11 @@
             "minLength": 1,
             "maxLength": 2048
           },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
           "name": {
             "type": "string",
             "maxLength": 80
@@ -2082,8 +2087,7 @@
           }
         },
         "required": [
-          "chatId",
-          "url"
+          "chatId"
         ],
         "additionalProperties": false
       },

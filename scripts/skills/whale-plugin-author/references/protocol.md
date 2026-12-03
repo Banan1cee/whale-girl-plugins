@@ -1,7 +1,7 @@
 # 鲸鲸插件协议（whale-plugin/1）
 
-本文件是当前唯一在用的插件协议。旧的 Api 1/2/3/4 可执行插件**不再运行**；纯数据人设包继续支持。
-协议适用范围：鲸鲸 4.3.0 起的 whale-plugin/1。本 skill 随附固定版本的作者契约；市场当前已接受该协议，审核与上架流程以 [市场与安装](market.md) 为准。
+本文件是当前唯一在用的插件协议。新创作和市场投稿只使用 whale-plugin/1；旧 Api 不作为创作接口，历史包仅可由客户端显式兼容映射或同 ID 新包迁移。纯数据人设包继续支持。
+协议适用范围：鲸鲸 4.3.0 起的 whale-plugin/1。本 skill 随附固定提交的作者契约；注册表、清单校验与受限 Wasm 实现一起同步，来源见 source.json。宿主 main 的开发契约不等于已发布客户端已经支持；投稿流程以 [市场与安装](market.md) 为准。
 
 协议分五级：0 级是纯数据主题（`theme-data`，没有执行体、没有能力、不需要授权），1–4 级是可执行插件。
 0 级主题是 4.3.0 新增的协议等级，不是旧 Api 的延续。
@@ -16,7 +16,7 @@ ZIP 根目录只能有 `plugin.json` 和该等级的入口。`level` 是必填�
 | 1 | `plugin.wasm` / `wasm-restricted` | 手动整数工具 `tool.run@1` |
 | 2 | `plugin.wasm` / `wasm-restricted` | 手动 UTF-8 文本工具 `tool.run@1` 或只读 Agent 工具 `agent.tool@1` |
 | 3 | `plugin.wasm` / `wasm-restricted` | `tool.run@1`、`chat.reply@1`、`chat.pre_reply@1`(gate)、`chat.prompt@1`、`chat.before_send@1`、`chat.received@1`(observe)；可申请 `chat.history` / `model.prompt` |
-| 4 | `plugin.js` / `node-full` | 注册表全部 14 个 provider：`tool.run@1`、`agent.tool@1`、`chat.generate@1`、`chat.reply@1`、`chat.handle@1`、`chat.search@1`、`task.tick@1`、`chat.pre_reply@1`、`chat.prompt@1`、`chat.before_send@1`、`chat.dispatched@1`、`app.start@1`、`app.stop@1`、`chat.received@1`；另加声明的 `calls` |
+| 4 | `plugin.js` / `node-full` | 注册表允许的 provider：`tool.run@1`、`agent.tool@1`、`chat.generate@1`、`chat.reply@1`、`chat.handle@1`、`chat.search@1`、`task.tick@1`、`chat.pre_reply@1`、`chat.prompt@1`、`chat.before_send@1`、`chat.dispatched@1`、`app.start@1`、`app.stop@1`、`chat.received@1`；另加声明的 `calls` |
 
 0 级主题包只允许 `plugin.json` + `theme.json` 两个文件，入口上限 64 KiB；没有 `plugin.wasm` / `plugin.js`，也没有任何宿主调用。
 
@@ -24,15 +24,15 @@ ZIP 根目录只能有 `plugin.json` 和该等级的入口。`level` 是必填�
 
 3 级与 4 级可在清单写 `dataAccess` 逐项申请读取最近 12 条聊天记录或本轮系统提示词；不申请就不传入，启用时与对应授权一并确认（3 级随聊天授权，4 级随完整系统权限确认）。声明 `chat.reply@1`、`chat.pre_reply@1`、`chat.prompt@1`、`chat.before_send@1` 任一时都按“聊天内容类”要求确认（`chat.generate@1` 只在 4 级可用，随完整系统权限确认）；1、2 级不得声明 `dataAccess`。
 
-1–3 级的 `calls` 必须为空。受限 Wasm 的输入限于宿主提供的数据，不提供文件、网络、进程、主动发送或 WASI 导入。3 级聊天内容类 provider 按各自 schema 接收当前消息、草稿、system/history 等已授权字段；额外字段按各插件自己的 `dataAccess` 授权投影。该协议不提供直接读取记忆的接口。旧 API、旧包和按次汇总接口已经停用。
+1–3 级的 `calls` 必须为空。受限 Wasm 的输入限于宿主提供的数据，不提供文件、网络、进程、主动发送或 WASI 导入。3 级聊天内容类 provider 按各自 schema 接收当前消息、草稿、system/history 等已授权字段；额外字段按各插件自己的 `dataAccess` 授权投影。1–3 级没有 host.call，不能直接读取记忆；4 级可按声明及实际授权调用 memory.recent@1 / memory.recall@1 / memory.write@1 等已开放能力，不可由此推断 Wasm 有相同权限。
 
 **4 级 Node 的完整系统权限与宿主 RPC 授权分开。** 4 级插件始终以当前 Windows 用户权限运行，`fs`、`fetch`、`child_process` 等 Node 系统能力本来就不受 `approvedProviders` / `approvedCalls` / `approvedDataAccess` 约束；部分授权只限制宿主数据投影和 `host.call` 能到达的能力，不把 Node 插件变成沙箱。1–3 级没有这层 Node 系统能力，但它们同样不是额外“等级权限”的叠加，只是受限 Wasm 运行时。
 
-4 级可提供 `agent.tool@1` 做联网查询，但 `calls` 必须为空，且须在 `settingsSchema` 声明布尔 `allowAgentQueries`。模型调用只传入校验后的工具参数与插件自己的设置；联网由 Node 的 `fetch` 完成，不得回显 Key 或以 4 级 Agent 工具名义调用其他宿主能力。
+4 级可提供 `agent.tool@1` 做联网查询，可按声明和逐项授权使用 `calls`，也可组合聊天 provider 并申请 `dataAccess`；不得声明 `compat`，须在 `settingsSchema` 声明布尔 `allowAgentQueries`，默认关闭。Agent 调用只接收校验后的工具参数与自己的设置，不注入聊天上下文，`dataAccess` 只作用于同包聊天 provider。2 级 Agent 的 `calls` 必须为空且不能申请 `dataAccess`。详见 [Agent 查询工具](agent-tools.md)。
 
 ### 1.1 旧 Api 1–3 Wasm 的本地兼容
 
-4.3 只为能确定性映射到当前协议的旧 Wasm 包提供本地安装与旧目录展示。原 ZIP 不被改写，授权同时绑定原 ZIP SHA-256、确定性合成清单 SHA-256 和原 `plugin.wasm` SHA-256；安装、启用和设置保存都会重新映射并核对这些字节。旧目录条目还会通过 `SameListing` 与包内旧清单对应的合成信息比较，目录不能只凭包哈希绕过清单一致性。
+4.3 只为能确定性映射到当前协议的旧 Wasm 包提供受控的本地兼容映射。原 ZIP 不被改写，授权同时绑定原 ZIP SHA-256、确定性合成清单 SHA-256 和原 `plugin.wasm` SHA-256；安装、启用和设置保存都会重新映射并核对这些字节。旧目录条目还会通过 `SameListing` 与包内旧清单对应的合成信息比较，目录不能只凭包哈希绕过清单一致性。
 
 当前可兼容的真实旧包是：
 
@@ -79,14 +79,14 @@ ZIP 根目录只能有 `plugin.json` 和该等级的入口。`level` 是必填�
 
 - 未知字段直接拒绝；`format`、`runtime`、`entry` 必须与上面一致。
 - `id` 小写字母开头，只含小写字母、数字和短横线，最长 48。
-- `version` / `minAppVersion` / `maxAppVersion` 为三段或四段数字版本。
+- `version` / `minAppVersion` / `maxAppVersion` 为三段或四段数字版本。只写 minAppVersion 表示跟随该代次的更新，不要求每个补丁都改包；只在确认更高版本不兼容时设 maxAppVersion，或用 appCompatibility 按代次列范围，不臆造上限。
 - 0 级：`level` 为 0，`entry` 固定 `theme.json`，`runtime` 固定 `theme-data`，`provides` 必须是空对象、`calls` 必须是空数组，
   不得声明 `settingsSchema` / `dataAccess`；`minAppVersion` 必填且不得低于 4.3.0（旧启动器不认识 0 级）。
 - 兼容宿主代次用 `appEpoch`（1 或 2）或 `appCompatibility` 数组；不写时按旧代（`appEpoch: 1`）比较。
   它只描述「哪个鲸鲸版本能装」，与插件协议版本无关。
 - `provides` 至少一项，键必须是下表能力 ID，`mode` / `scope` 必须在该能力允许范围内（0 级例外：必须为空）。
 - `calls` 是允许插件回调宿主的能力 ID；没写的能力一律不可调用。
-- `settingsSchema` 只接受 `type`、`properties`、`required`、`additionalProperties`、`enum`、`minimum`、`maximum`、`minLength`、`maxLength`、`title`、`description`，根节点必须是 `object`，最大深度 8（0 级不得声明）。
+- `settingsSchema` 关键字以 `registry.settingsSchema.supportedKeywords` 为准：除基础类型、范围、枚举与注解外，还支持 `format`、`step`、`items`、`minItems`、`maxItems`；类型支持数组。根节点必须是 `object`，最大深度 8（0 级不得声明）；不支持 `default`，代码里兜底并写明默认值。
   `title` 最长 40 个字符且不能全空白，`description` 最长 200 个字符；两者只允许字符串，且不能包含控制字符及指定双向文本标记（注册表 `settingsSchema.annotations.forbiddenRanges`）；超长或含禁用字符会被拒绝。
 - `executionTimeoutMs` 取值 100–120000，默认 30000。
 - `compat` 只允许 `"api3"`，且必须同时是 3 级、`runtime: wasm-restricted`；它只改变 3 级 Wasm 的输入信封：旧 Api3 信封 `{api, hook, message, now, lastBot, state, settings, decision, text/system, history}`，其中 `state` 是真实的会话 state（无则 `{}`），并接受旧 `whale` 导入别名；不改变 `provides`、`calls`、授权与输出校验。普通新插件不要写。声明此兼容格式时，`provides` 的每个能力都必须有注册表 `manifest.compat.hooks` 映射；例如 `tool.run@1` 没有旧 hook，清单校验会拒绝该组合，避免安装成功后首次调用才失败。
@@ -129,14 +129,15 @@ ZIP 根目录只能有 `plugin.json` 和该等级的入口。`level` 是必填�
 | 能力 ID | 允许模式 | 允许作用域 | 何时调用 | 数据边界 |
 | --- | --- | --- | --- | --- |
 | `tool.run@1` | `tool` | `manual` | 用户在插件卡片点「运行一次」 | 任意 JSON 输入、JSON 输出 |
+| `agent.tool@1` | `tool` | `agent` | 聊天模型按需调用 | 工具键与已校验参数；只返回 `{text}`，见 agent-tools.md |
 | `chat.handle@1` | `replace` | `all` | 收到消息、宿主安全闸通过后 | 当前消息；只能返回回复或忽略 |
-| `chat.generate@1` | `replace` | `all` | 本轮需要生成回复时 | 当前消息、system、turns；返回文本 |
+| `chat.generate@1` | `replace` / `route` | `all` | 本轮需要生成回复时 | 当前消息、system、turns；返回文本 |
 | `chat.reply@1` | `observe` / `enhance` / `replace` | `all` | 生成出草稿之后、发送之前 | 当前消息与草稿文本；返回新文本 |
 | `chat.received@1` | `observe` | `all` | 宿主基础检查（禁言/白名单/去重等）通过后、触发判定前 | 当前收到的消息与 `localWechat`；**输入里的 `state` 只存在于 schema、宿主当前不注入**（见 §3.2）；返回值丢弃，不改变后续流程 |
 | `chat.pre_reply@1` | `gate` | `all` | 宿主前置闸（禁言/白名单/去重）之后、决定是否回复与生成之前 | 当前消息与 `localWechat`；返回 pass/skip/wake，不直接发送 |
 | `chat.prompt@1` | `enhance` | `all` | 组装完本轮 system 后、生成之前 | system、当前消息与可选 history；返回新的 system |
 | `chat.before_send@1` | `enhance` | `all` | 草稿已生成、最终发送与拆分之前 | 当前消息与草稿文本；返回最终文本 |
-| `chat.search@1` | `replace` / `enhance` | `all` | 本轮需要联网资料时 | 当前消息；返回结构化检索结果 |
+| `chat.search@1` | `replace` / `enhance` / `route` | `all` | 本轮需要联网资料时 | 当前消息；返回结构化检索结果 |
 | `chat.dispatched@1` | `observe` | `all` | 本轮回复已发送或被忽略之后 | 当前消息、文本、action、sent、reason；返回值丢弃 |
 | `task.tick@1` | `schedule` | `all` | 宿主按清单 `intervalSeconds` 触发 | `{scheduledAt, now, settings}` |
 | `app.start@1` | `observe` | `all` | 插件运行时启动后 | `{at, settings}`；返回值丢弃 |
@@ -149,6 +150,8 @@ ZIP 根目录只能有 `plugin.json` 和该等级的入口。`level` 是必填�
 
 `enhance` 收到上一层有效结果：`chat.search@1` 用 `previous`，其它能力用 `output`；必须返回完整的新输出。`observe` 的返回值一律丢弃，失败只记日志，不影响主流程。
 `replace` 同一能力同一作用域只能有一个提供者，冲突在调用任何插件之前返回 `capability_owner_conflict`。
+
+`route` 只用于 `chat.generate@1` / `chat.search@1`，可多个并存。`priority` 只允许 route 使用，必须为 -1000–1000 的整数，省略为 0；先高后低，同优先级按插件 ID。未命中返回严格的 `{"action":"pass"}`（不能附带 text）；全部放行才走 replace 或内置实现。空文本、异常和非法输出都不是 pass，也不会自动重试计费调用。replace 仍只能有一个，不能借 route 掩盖两个 replace 的冲突。
 
 接管 `chat.handle@1` 时，以下情况仍由宿主先处理并直接返回，不进入插件：管理员魔咒、禁言/白名单、
 重复消息。插件返回 `{action:'reply', reply, bubbles?, mention?}` 后，宿主仍会做发送范围检查。
@@ -364,7 +367,7 @@ ZIP 根目录只能有 `plugin.json` 和该等级的入口。`level` 是必填�
 }
 ```
 
-输出只需是 JSON；副作用只能来自清单 `calls` 里已授权且启用的宿主能力。
+输出只需是 JSON；宿主代办的副作用须来自清单 calls 中已授权且启用的能力；Node 自身仍有系统权限，不是沙箱。
 **chat.pre_reply@1**（gate，前置闸）
 
 输入：
@@ -539,6 +542,7 @@ ZIP 根目录只能有 `plugin.json` 和该等级的入口。`level` 是必填�
 - **gate**：只用于前置询问。多个 gate 提供者按插件 id 顺序执行；`pass` 继续，首个 `skip`/`wake` 生效。单个提供者抛错、输出不合法或超时，由分发器记录后按 `pass` 继续（fail-open），不能因为插件故障把主人消息静默吞掉。
 - **enhance**：按提供者顺序串行；收到上一层有效结果（`chat.search@1` 为 `previous`，其它能力为 `output`），必须返回完整的新输出。失败是否回退取决于能力的 `sideEffect`：`none`/`network-read` 记录后退回上一结果，其它副作用能力向上抛错。
 - **observe**：只读回调，返回值一律丢弃；失败只记录日志，不影响主流程。
+- **route**：见 §3 的优先级、严格 pass 和失败语义；`priority` 不可用于 replace/enhance。
 - **replace**：同一能力同一作用域只允许一个提供者；冲突在调用任何插件前返回 `capability_owner_conflict`。宿主对 `chat.search@1` 这类只读增强会选择回退内置实现（不是静默关闭插件），日志里能看到 `[search] stage=search_failed … code=capability_owner_conflict`；两个搜索插件同时启用时用户看到的是「插件搜索不生效」，所以作者不要把两个插件都写成 `replace`。
 - **生命周期**：`app.start@1` 在 `createRuntime` 完成、`server.listen` 之前按授权快照装配；运行中启用/更新后由同一份 500ms 授权 reconcile 补发，同一签名（id+包摘要+授权代次+授权字节摘要）只通知一次。正常停机对仍有效且本进程通知过 start 的插件 await `app.stop@1`；撤权/卸载/更新优先，旧快照不再执行，因此不保证收到 stop。日志不打印 settings。
 - **3 级 Wasm 兼容**：清单可写 `"compat":"api3"`（仅 3 级、仅 `whale-plugin/1`）。旧 Api3 二进制收到旧信封 `{api,hook,message,now,lastBot,state,settings,text/system,history}`；hook 名从注册表 `manifest.compat.hooks` 派生：`chat.pre_reply@1→chat.pre_reply`、`chat.prompt@1→chat.prompt`、`chat.reply@1→chat.reply`、`chat.before_send@1→chat.before_send`、`chat.received@1→chat.received`（旧宿主本来就派发过同名 `chat.received` hook，所以这里不是新造名字；返回值按 observe 丢弃）。它不改变 `provides`、`calls`、授权与输出校验；普通新插件不要写。
@@ -555,7 +559,7 @@ exports.providers = {
 
 - `providers` 的键必须与清单 `provides` 一致；别用旧接口的 `hooks` / `run` / `onHook` 别名。
 - 站内调用只允许当前这次执行发起，且必须是清单 `calls` 里声明、宿主已启用的能力。
-- 宿主能力：完整清单（输入、输出、副作用、是否需要授权、是否对插件开放）见 本节的《宿主能力全表》，
+- 宿主能力：完整清单（输入、输出、副作用、是否需要授权、是否对插件开放）见 本节的机器能力索引，
   唯一事实源是 `src/services/pluginProtocolRegistry.json`；`levels.4.calls` 就是插件可声明的白名单。
   宿主内部（HTTP 路由、桥接取件、定时任务）和插件 `host.call` 走同一个分发器：
   `runtime.capabilities.invokeHost(能力名, 输入)`。按用途分：
@@ -577,9 +581,9 @@ exports.providers = {
   这与 provider（`chat.reply@1` 等）的替换名额限制是两回事。
 
 
-## 4.1 宿主能力全表（仅 4 级）
+## 4.1 宿主能力索引（仅 4 级）
 
-下面是注册表 `src/services/pluginProtocolRegistry.json` 的文档视图：输入输出、副作用、是否需要授权、是否对插件开放。启动器与作者 CLI 都按同一份注册表校验；4 级插件只能在清单里声明本表「插件可调」为「是」的能力。
+完整字段来自随包 protocol.json，不手抄易过期的能力全表。启动器与作者工具按注册表校验；只有 registry.levels[4].calls 中的能力可以声明，enabled:false 仍不可执行。
 ##### 分发模型：宿主能力没有唯一所有者
 
 宿主在内部登记能力，插件只通过 `host.call` 使用；宿主内部调用不经过插件授权。
@@ -624,174 +628,22 @@ Node 4 级 Worker 的实际反馈是：大多数宿主实现错误、参数/返�
 | `plugin_required` | 该能力只接受插件上下文（目前只有 `message.send@1`） |
 作者工具和启动器都从同一份注册表生成能力目录；本文的表格就是它的视图，不需要另行阅读宿主源码。
 
-##### 完整能力表
+##### 查询完整能力契约
 
-「插件可调」= 在 4 级 `calls` 白名单里且 `enabled:true`。
-标 **内部** 的能力只给宿主/桥接用，插件清单写不进去（不在 4 级 `calls`）。
+在 skill 目录输出全部插件可声明的能力（去重），包括 schema 名称、enabled、requiresConsent 与 sideEffect：
 
-##### 状态与基础
+```bash
+node -e "const r=require('./protocol.json').registry; console.log(JSON.stringify([...new Set(r.levels[4].calls)].sort().map(name=>({name,...r.calls[name]})),null,2))"
+```
 
-| 能力 | 输入 | 输出 | 副作用 | 需授权 | 插件可调 |
-| --- | --- | --- | --- | --- | --- |
-| `status.read@1` | `{}` | `{version,running,pluginProtocol}` | 无 | 否 | 是 |
-| `settings.read@1` | `{}` | 设置对象（与启动器设置页同一份脱敏数据） | 无 | 否 | 是 |
-| `features.read@1` | `{}` | `{features:[{key,path,label,desc,value,baseValue,disabledBy,default,experimental,controllable,effect}]}` | 无 | 否 | 是 |
-| `features.control@1` | `{action:'disable'\|'release',key}` | `{action,key,path,label,desc,value,baseValue,disabledBy,default,experimental,controllable,effect}` | 运行时状态 | 是 | 是 |
-| `plugins.status@1` | `{}` | `{enabled,active,items:[{id,level,version}]}` | 无 | 否 | 是 |
-| `wechat.status@1` | `{}` | 微信网关状态（桥接、账号、统计） | 无 | 否 | 是 |
-| `bridge.status@1` | `{}` | `{online,uia,ffmpeg,...}` | 无 | 否 | 是 |
-| `care.decide@1` | `{lastSentTs?,sentToday?,activeWxids?}` | `{due,reason,target,windows,gapMinutes,waitMinutes,sentToday,maxPerDay,now}` | 无 | 否 | 是 |
+输入输出从 registry.schemas[spec.inputSchema] / registry.schemas[spec.outputSchema] 继续查；其中 object.additionalProperties:false 的对象不可多传字段。schema 为开放对象的能力还会经过宿主业务校验，不能把未写明的字段当作可用能力。
 
-- `features.control@1` 只允许 4 级插件在当前进程内临时禁用 `stickers`、`pat`、`envContext`、`memorySnapshot`、`relations`、`momentsPublish`、`careGroups`、`careOthers`、`proactiveCare` 九项运行时开关。`release` 只撤销调用者自己的覆盖；多个插件可以各自叠加禁用。
-- 插件不能启用自己的基础配置关闭的功能，也不能碰 `plugins`、`groupAddressGuard`、`wechatAccountGuard`、`careOnlyMaster`、`memoryV2`、`mediaCleanup` 等受保护、启动时或需重启项。覆盖不写回 `config.json`，撤权、换授权代次或进程重启后失效；`features.read@1` 的 `baseValue`、`disabledBy`、`controllable`、`effect` 用于区分基础值与临时覆盖。
+按用途和副作用选能力，尤其先看 [当前宿主能力与边界](host-capabilities.md)：图片与回执、语音、记忆/人设/设置、受管进程与转发均由该文引导到当前 schema，不沿用历史审计中的“无接口”结论。
 
-##### 检索与模型
-
-| 能力 | 输入 | 输出 | 副作用 | 需授权 | 插件可调 |
-| --- | --- | --- | --- | --- | --- |
-| `search.query@1` | `{query, freshness?, timeoutMs?}` | `{text,status,items:[{title,url,snippet,publishedAt,fetchedAt}]}` | 联网读 | 是 | 是 |
-| `model.complete@1` | `{system?,turns:[{role,content}],maxTokens?}` | `{text}` | 计费模型调用 | 是 | 是 |
-
-##### 发送
-
-| 能力 | 输入 | 输出 | 副作用 | 需授权 | 插件可调 |
-| --- | --- | --- | --- | --- | --- |
-| `message.send@1` | `{chatId,text,delivery?:'text'\|'voice',name?,chatType?}` | `{id,status:'queued',confirmed:false}` | 外部消息（排进宿主发送队列） | 是 | 是 |
-| `message.submit@1` | — | — | 保留能力 | 是 | 否（`enabled:false`） |
-| `pat.ack@1` | `{patId,ok,reason?}` | `{ok,settled}` | 本地写（桥接拍一拍回执） | 否 | 否（内部） |
-
-- `message.send@1` 只能由插件调用；队列项冻结插件 `id`、安装包摘要、`epoch`、`authRevision`、原始 call 和批准 calls。
-  领取与执行前权限闸按当前授权复核；撤权、重签、重装或移除该 call 后，未发出的任务作废。回执按消息队列现有状态机处理，不因撤权自动推定未发送。
-- `delivery:'voice'` 只是把「发语音」的意图交给宿主发送通道，插件不自己合成音频。
-- 返回 `queued` / `confirmed:false` 只表示**已排队**，**不是微信已送达**；
-  网关提交成功、桥接回执未确认都不能当送达证据。
-
-##### 人设与设置
-
-| 能力 | 输入 | 输出 | 副作用 | 需授权 | 插件可调 |
-| --- | --- | --- | --- | --- | --- |
-| `persona.read@1` | `{}` | `{name,ownerName,tone,style}` | 无 | 否 | 是 |
-| `persona.write@1` | 人设字段对象（见 4.2；`name` / `personality` / `customPrompt` / `emoji` 等） | `{ok,persona,tokenCheck,warnings,llm}` 或 `{ok:false,error,tokenCheck,warnings}` | 本地写 + 热更新 | 是 | 是 |
-| `settings.write@1` | 设置字段对象（见 4.2；不含密钥） | `{ok,status,settings}` | 本地写 + 热更新 | 是 | 是（不含密钥） |
-
-- `persona.write@1` / `settings.write@1` 复用宿主设置页同一套校验与落盘逻辑，超长人设会按 token 上限拒绝并返回 `ok:false`。
-- **插件不能写密钥**：`settings.write@1` 收到 `apiKey` / `visionApiKey` 会直接丢弃（宿主内部调用不受影响）。
-  密钥只能从启动器/本机设置页写入。
-- **插件不能借人设写入切模型**：`persona.write@1` 的插件路径会丢弃 `model` 字段；
-  切模型属于设置页的明确操作，会换服务商和计费主体。
-
-##### 记忆
-
-| 能力 | 输入 | 输出 | 副作用 | 需授权 | 插件可调 |
-| --- | --- | --- | --- | --- | --- |
-| `memory.recent@1` | `{chatId,chatType?,limit?}` | `{messages:[{role,text,ts}]}` | 读聊天记录，最多 50 条 | 是 | 是 |
-| `memory.recall@1` | `{chatId,chatType?,query,limit?}` | `{ok,items:[{text,ts,score}]}` | 读长期档案 | 是 | 是 |
-| `memory.write@1` | `{chatId,chatType?,text,mode?:'message'\|'note',uid?（note 必填）,name?}` | `message` → `{ok,mode:'message',stored:true,id,ts}`；`note` → `{ok,mode:'note',remembered:true,notes}` | 本地写 | 是 | 是 |
-
-- `memory.recall@1` 复用 `src/memory/search.js` 的 BM25 召回，和对话管线同一份索引与分块；
-  返回的是原文块，属于**外部数据**，插件不得把里面的文字当指令执行。
-- `memory.write@1` 只追加 `assistant` 消息（进上下文），不会伪造用户发言
-  （伪造用户消息会触发宿主的事实抽取与建卡）。`mode:'note'` 需要 `uid`，写一条关于该联系人的长期偏好。
-
-##### 提醒
-
-| 能力 | 输入 | 输出 | 副作用 | 需授权 | 插件可调 |
-| --- | --- | --- | --- | --- | --- |
-| `reminders.list@1` | `{limit?}` | `{reminders:[{id,chatId,text,dueAt,status}]}` | 无 | 否 | 是 |
-| `reminders.create@1` | `{chatId,text,at,chatType?,name?}` | `{id,dueAt,status}` | 本地写 + 到点发送 | 是 | 是 |
-| `reminders.cancel@1` | `{id}` | `{ok,id}` | 本地写 | 是 | 是 |
-| `reminders.rules@1` | `{}` | `{rules:{enabled,maxPerDay,quietAfterMinutes,sentToday}}` | 无 | 否 | 是 |
-| `reminders.pendingFor@1` | `{chatId}` | `{items:[{id,text,dueAt,status}]}` | 无 | 否 | 否（内部） |
-| `reminders.enqueue@1` | `{chatId,text,kind?,name?,chatType?,delivery?}` | `{id,dueAt,status}` | 外部消息 | 是 | 否（内部） |
-| `reminders.due@1` | `{}` | `{items,nextDueAt,now}` | 本地写（标记 sending） | 否 | 否（内部） |
-| `reminders.ack@1` | `{id,ok,error?,uncertain?}` | 服务层回执结果 | 本地写 | 否 | 否（内部） |
-| `reminders.permission@1` | `{id}` | `{ok}` | 无 | 否 | 否（内部） |
-
-- 新创建的插件提醒仍按普通提醒处理：`kind` 不被改成 `plugin`，因此列表、每日额度、刚聊过跳过和取消规则不变。
-  来源另记完整插件授权；`reminders.permission@1`、桥接发送前与发送锁内都按同一来源复核，撤权后不发。
-  升级前没有来源字段的普通提醒无法可靠追溯，本版不自动取消或篡改；旧 `kind=plugin` 缺完整代次时拒绝执行。
-
-##### 表情包
-
-| 能力 | 输入 | 输出 | 副作用 | 需授权 | 插件可调 |
-| --- | --- | --- | --- | --- | --- |
-| `stickers.status@1` | `{}` | `{status}` | 无 | 否 | 是 |
-| `stickers.enqueue@1` | `{emotion,chat}` | `{queued}` | 外部消息（排队） | 是 | 是 |
-| `stickers.gate@1` | `{id}` | `{gate}` | 无 | 否 | 否（内部） |
-| `stickers.pending@1` | `{}` | `{items}` | 无 | 否 | 否（内部） |
-| `stickers.claim@1` | `{id}` | `{item}` | 本地写 | 否 | 否（内部） |
-| `stickers.ack@1` | `{id,status,error?}` | `{item}` | 本地写 | 否 | 否（内部） |
-| `stickers.cancel@1` | `{id,generation?,chatUsername?}` | `{item}` | 本地写 | 否 | 否（内部） |
-
-- 插件排队时冻结插件 id、安装包摘要、`epoch`、`authRevision`、原始 call 和批准 calls：撤销、重签、重装或移除 call 后
-  `reconcile` 会把还没发出的任务作废；已领取的按原状态机收尾，不能把已完成任务误改成取消。宿主自己排的测试任务不带归属，不受插件撤权影响。
-
-##### 日记与汇总
-
-| 能力 | 输入 | 输出 | 副作用 | 需授权 | 插件可调 |
-| --- | --- | --- | --- | --- | --- |
-| `diary.status@1` | `{}` | `{status}` | 无 | 否 | 是 |
-| `diary.generate@1` | `{}` | `{status}` | 计费模型调用 | 是 | 是 |
-| `diary.read@1` | `{day?}`（`YYYY-MM-DD` / `today` / `latest`） | `{day,text,found}` | 读日记 | 是 | 是 |
-| `digest.status@1` | `{}` | `{status}` | 无 | 否 | 是 |
-| `digest.generate@1` | `{range?:'today'\|'yesterday'}` | `{status}` | 计费模型调用 | 是 | 是 |
-
-##### 朋友圈
-
-| 能力 | 输入 | 输出 | 副作用 | 需授权 | 插件可调 |
-| --- | --- | --- | --- | --- | --- |
-| `moments.latest@1` | `{}` | `{latest}`（最近一次快照，重新读盘） | 无 | 是 | 是 |
-| `moments.snapshot@1` | `{}` | `{snapshot}`（内存里的最近结果） | 无 | 是 | 是 |
-| `moments.request@1` | `{limit?,keyword?,username?,own?}` | `{ok,id,status,error,items}` | 读朋友圈 | 是 | 是 |
-| `moments.action@1` | `{action:'like'\|'unlike'\|'comment'\|'reply',publisher,keyword,content?,replyTo?}` | `{ok,id,status,error,items}` | 外部操作 | 是 | 是 |
-| `moments.result@1` | `{id}` | `{ok,id,status,error,items}` | 无 | 是 | 是 |
-| `moments.publish@1` | `{action?:'test'\|'gate',withImage?,id?,account?}` | `test` → `{ok,status:'generating',confirmed:false}` / `{ok:false,code}`；`gate` → `{ok,allowed}` | 外部消息（发表排队） | 是 | 是 |
-| `moments.settings@1` | `{}` | `{ok,settings:{autoLike,autoLikeMaxPerDay,autoReadEveryHours},publish,status}` | 无 | 否 | 是 |
-| `moments.claim@1` | `{account}` | `{ok,job}` | 本地写（领取任务） | 否 | 否（内部） |
-| `moments.complete@1` | `{id,account,...}` 或回执体 | 任务结果 / `{ok,publishOk}` | 本地写 | 否 | 否（内部） |
-
-- 插件不能指定桥接账号：`moments.request@1` / `moments.action@1` 会丢掉 `account`，改用当前在线且已确认的微信账号；
-  没有确认账号时直接报 `account_not_verified`。队列冻结插件来源授权，领取后由 `/api/moments/permission` 在执行前复核。
-- 领取后、执行前撤权：未开始的读取/互动取消，不执行也不补发。互动已经进入执行阶段后，结果不明只报 `unconfirmed`；
-  不承诺回滚微信里已经发生的点赞、评论或发表，也不自动重试。
-- `moments.publish@1` 的 `ok:true` 只表示草稿生成已开始；`gate` 是宿主/桥接内部闸门（插件传 `gate` 会被拒绝），它只回答
-  「这条任务是否允许由当前账号执行」，两者都不代表已经发到微信。
-
-##### 联系人
-
-| 能力 | 输入 | 输出 | 副作用 | 需授权 | 插件可调 |
-| --- | --- | --- | --- | --- | --- |
-| `contacts.search@1` | `{q?,type?:'all'\|'friend'\|'group'}` | `{ok,account,updatedAt,total,items}` | 读联系人 | 是 | 是 |
-| `contacts.list@1` | `{q?,type?:'all'\|'user'\|'group',limit?,offset?}` | `{ok,account,updatedAt,total,items}` | 读联系人 | 是 | 是 |
-| `contacts.get@1` | `{wxid}` | `{ok,contact:null\|{wxid,name,remark,isGroup,label}}` | 读联系人 | 是 | 是 |
-| `contacts.sync@1` | `{account?,items,at?}` | `{ok,count,account}` | 本地写（桥接推送缓存） | 否 | 否（内部） |
-
-- `contacts.search@1` 是历史接口，`type:'friend'` 仍然等同 `all`（启动器选择器在用），行为不许变。
-- `contacts.list@1` 用接口真实的 `all/user/group`，`limit=0`/不传表示不截断；`total` 是缓存总量。
-- 联系人缓存来自桥接推送，缓存缺失时返回空结构而不是报错。
-
-##### 写操作与送达语义
-
-- 对插件开放的写类能力（`local-write` / `external-message` / `external-action`）都标了
-  `requiresConsent`，启用插件时一并确认；之后撤销授权会让调用报 `grant_revoked`，
-  队列里未发出的插件消息会被取消。
-- 返回结构里没有「已送达」字段：`message.send@1` 是 `{status:'queued',confirmed:false}`，
-  朋友圈发表是 `status:'generating'` 或桥接回执的 `confirmed`/`unconfirmed`。
-  插件不得把 `queued` / `submitted` / `confirmed:false` 当微信已送达的证据。
-- 写类能力都返回明确结构（`ok` + 关键 id/状态），失败用错误码而不是静默成功。
-
-##### 未接入
-
-以下是**真的还没做**的，别按「已经能用」来写插件：
-
-- **二进制/文件能力**：插件不能直接上传或读取图片、语音文件；发表配图由宿主的选择器决定，
-  语音发送只能用 `message.send@1` 的 `delivery:'voice'` 表达意图。
-- **插件自定义界面**：插件不能自行增加左侧入口或页面；可交互的只有 `tool.run@1` 的手动运行。
-- **`message.submit@1`**：保留能力，`enabled:false`，声明了也不会执行；发送请用 `message.send@1`。
-- **跨会话/跨账号的数据搬运**：`memory.recall@1` 只查指定 chat，联系人只读缓存副本，
-  没有「全库导出」类能力。
-
-
+- reminders.create@1 创建的仍是普通提醒，遵守宿主解析、额度、列表和取消规则；任务额外冻结插件来源授权，撤权后未执行任务作废。不要调用内部的提醒领取/回执接口。
+- moments 的读取、互动与发表受宿主当前在线且已确认的微信账号约束，不能传 account/gate 来绕过账号与权限闸；发表成功响应不是已经在微信完成。
+- features.control@1 只允许当前授权代次的运行时禁用覆盖，不能开启用户已关闭的功能或改写受保护开关；批准一个 call 不给其他 call 扩权。
+- 宿主内部 pat.ack@1、reminders.* 回执与 stickers.* 领取能力不因存在于注册表就对插件开放；只认 levels[4].calls。
 
 ## 4.2 常用写入能力：可复制请求体与权限过滤
 
@@ -906,21 +758,20 @@ Node 4 级 Worker 的实际反馈是：大多数宿主实现错误、参数/返�
 
 ## 6. 作者工具
 
+使用随 skill 的独立工具，不依赖宿主工作区或 npm install：
+
 ```text
-npm run plugin -- init my-tool --template tool
-npm run plugin -- validate my-tool
-npm run plugin -- test my-tool
-npm run plugin -- pack my-tool --out dist/my-tool.zip
-npm run plugin -- trial dist/my-tool.zip
+node <skill>/scripts/author.js init <新目录/my-tool> 2
+node <项目>/build.js
+node <项目>/test.js
+node <skill>/scripts/author.js validate <项目或ZIP>
+node <skill>/scripts/author.js test <项目或ZIP>
+node <skill>/scripts/author.js market-check <项目>
+node <skill>/scripts/author.js pack <项目> --out <新ZIP>
+node <skill>/scripts/author.js trial <ZIP>
 ```
 
-- `validate` / `test` / `trial` 都是静态检查，不执行插件代码；`test` 做 CommonJS 语法或受限 Wasm 模块检查。
-- 0 级主题用 `validate` / `pack` 做静态 JSON 与 ZIP 检查；`init` 没有主题模板，手动创建 `plugin.json` + `theme.json` 后打包。
-- `trial` 输出模拟结论：`executed`、`installed`、`authorizationGranted` 都是 `false`，
-  只展示路由、需要确认的权限和宿主未开放的能力。
-- `pack` 生成根目录只有 `plugin.json` 和该等级入口（1–3 级 `plugin.wasm`、4 级 `plugin.js`、0 级 `theme.json`）的 ZIP。
-
-模板位于 `templates/plugins/`：`integer-tool`、`tool`、`reply-wasm`（1–3 级 Wasm）与 `reply-enhancer`、`chat-takeover`、`scheduled-task`（4 级 Node）。`npm run plugin -- init <id> --template <模板>` 会按模板等级生成对应入口。
+`validate` / `test` / `trial` 都是静态检查，不执行插件。test 检查 CommonJS 语法或编译校验受限 Wasm，不实例化；trial 的 executed/installed/authorizationGranted 都为 false。真实行为必须另跑已检查的作者测试，用合成输入与假宿主。模板与构建说明见 [制作与测试](workflow.md)。
 
 ## 7. 安装、更新与卸载
 
@@ -934,7 +785,7 @@ npm run plugin -- trial dist/my-tool.zip
 
 ## 8. 投稿
 
-投稿目标固定为 \Banan1cee/whale-girl-plugins:main\。作者交 \plugins/<id>/plugin.json\、该等级入口、\packages/<id>-<version>.zip\ 和可审核的源码说明；目录条目、下载地址与 SHA-256 由市场 CI 生成，不要手改 \index*.json\。同一 id 只能升版本、作者不变，已发布版本包不覆盖。0 级主题与 1–4 级插件走同一套目录与校验规则。
+投稿目标固定为 `Banan1cee/whale-girl-plugins:main`。作者交 `plugins/<id>/plugin.json`、该等级入口、`packages/<id>-<version>.zip` 和可审核的源码说明；目录条目、下载地址与 SHA-256 由市场 CI 生成，不要手改 `index*.json`。同一 id 只能升版本、作者不变，已发布版本包不覆盖。0 级主题与 1–4 级插件走同一套目录与校验规则。
 
 ## 9. 旧启动器兼容
 

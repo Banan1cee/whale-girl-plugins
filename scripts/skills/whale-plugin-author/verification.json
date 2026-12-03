@@ -1,94 +1,101 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "platform": "Windows",
   "node": "v24.18.1",
-  "status": "implemented; fixed-image verified; pending independent AI evaluation and post-merge remote install",
+  "status": "local maintenance verified; remote CI and official installation of this revision not yet run",
+  "hostCommit": "15082ec94f75c1615835b4aaaf0f1308d6118aae",
+  "marketBaseCommit": "733e6d8860d2d6f6b4f6c8120ec711458cea3c48",
   "checks": {
     "standaloneAuthorRegression": {
       "passed": true,
-      "checks": 134,
+      "checks": 156,
       "includes": [
-        "isolated copy outside host checkout",
-        "levels 0-4",
-        "2-level Wasm and 4-level Node Agent query templates",
-        "source-built Wasm ABI and level-3 output schema",
-        "mock host tools",
-        "low-level priority and optional upgrade",
+        "independent copy with Chinese/spaced path",
+        "levels 0-4 and both Agent templates",
+        "standalone Markdown references",
+        "source-built Wasm and fake host calls",
         "static no-execution sentinel",
-        "negative manifests/ZIP/contrast"
+        "negative manifest/ZIP/contrast cases"
+      ]
+    },
+    "currentContractRegression": {
+      "passed": true,
+      "tests": 4,
+      "failedBeforeSync": 4,
+      "includes": [
+        "Node Agent host calls and composed providers",
+        "route-only integer priority bounds",
+        "4 KiB Agent Wasm output ceiling",
+        "local-file image input schema"
+      ]
+    },
+    "sourceSyncRegression": {
+      "passed": true,
+      "includes": [
+        "immutable Git object reads",
+        "dirty host worktree preserved",
+        "complete LF content hashes",
+        "historical per-file source commits",
+        "reproducible same-commit sync",
+        "invalid source leaves snapshot unchanged"
       ]
     },
     "installerTransportTests": {
       "passed": true,
       "tests": 7,
-      "transport": "synthetic official GitHub responses; not a real remote install"
+      "transport": "synthetic official GitHub responses, not a real remote installation"
     },
     "skillStructure": "passed",
+    "sourceIntegrity": "passed",
     "marketValidatorRegression": {
       "passed": true,
-      "tests": 41
+      "tests": 42
+    },
+    "marketCatalogValidation": {
+      "passed": true,
+      "entries": 25
     },
     "marketDocumentationRegression": {
       "passed": true,
-      "tests": 8
+      "tests": 9
     },
     "submitWorkflowRegression": {
       "passed": true,
       "tests": 2
     },
-    "securityAuditGateRegression": {
+    "securityAuditRegression": {
       "passed": true,
-      "tests": 57
-    },
-    "fixedImageIsolation": {
-      "passed": true,
-      "executableEntries": 18,
-      "levels": [
-        1,
-        2,
-        3,
-        4
-      ],
-      "includes": "gengwiki 1.0.0 with agent.tool@1 and tool.run@1"
+      "tests": 23
     },
     "wasmParityRegression": {
       "passed": true,
       "tests": 9
     },
-    "downloadAssetsRegression": {
-      "passed": true,
-      "tests": 4
-    },
-    "discussionRegression": {
-      "passed": true,
-      "tests": 5
-    },
-    "skillPrivacyScan": "passed",
     "hostLayerCheck": "passed",
     "hostReleaseCheck": {
       "passed": true,
-      "checks": 21
+      "checks": 22
     },
+    "skillPrivacyScan": "passed",
     "wholeMarketPrivacyScan": {
       "passed": false,
-      "findings": 5,
-      "scope": "pre-existing plugins/smart-care and existing tests; no skill findings; unrelated files unchanged"
+      "findings": 9,
+      "scope": "existing plugin/test fixtures; no findings added by this change; unrelated files preserved"
     }
   },
   "notVerified": [
-    "C/clang alternative: clang and wasm-ld unavailable; Node source-build path passed",
-    "Node 18 / Ubuntu CI matrix configured but not executed locally",
-    "independent AI closed-book task evaluation not run; no delegation authorization",
+    "C/clang alternative: clang and wasm-ld unavailable; Node Wasm source-build path passed",
+    "Node 18 / Ubuntu maintenance CI not executed locally",
+    "independent AI evaluation not run; no delegation authorization",
+    "fixed-image Docker isolation not rerun for this documentation/tool sync",
     "real client install/enable/send not run",
-    "official main remote install: directory absent (GitHub contents 404); pending merge"
+    "official remote installation of this changed revision not run; no claim of post-merge availability"
   ],
   "safety": {
     "pluginsInstalled": false,
     "realMessagesSent": false,
     "hostModified": false,
     "marketIndexModified": false,
-    "securityGateModified": false,
-    "pushed": false,
-    "prCreated": false
+    "securityGateModified": false
   }
 }
