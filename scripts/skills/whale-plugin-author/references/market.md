@@ -4,7 +4,27 @@
 
 维护位置放在已允许的 scripts/ 维护命名空间：现有可信门禁不允许新的顶层 skills/ 路径。这样不修改安全检查器，也不把 skill 混入 plugins/ 安装包投稿。
 
-正式来源：Banan1cee/whale-girl-plugins，目录 scripts/skills/whale-plugin-author。优先使用 Codex 内置 skill-installer，按其实际脚本位置运行：
+### GitHub 链接与 npx 安装
+
+分享 [官方 GitHub skill 目录](https://github.com/Banan1cee/whale-girl-plugins/tree/main/scripts/skills/whale-plugin-author) 即可；目录包含 SKILL.md、模板、参考和工具，不能只下载单个 SKILL.md。
+
+已有 Node.js 22.20.0+ 和 Git 时，用通用 [skills 安装器](https://github.com/vercel-labs/skills) 安装到 Codex：
+
+```bash
+npx skills add Banan1cee/whale-girl-plugins --skill whale-plugin-author --agent codex --global
+```
+
+- `--agent codex` 只选 Codex，`--global` 跨项目可用；去掉后安装到当前项目。CLI 提供复制/链接选择，在 Windows 不便建链接时选 copy，或加 `--copy`。
+- 安装器截至 2026-12-03 的已核实版本为 skills 1.10.0，要求 Node.js 22.20.0+；如需固定安装器，使用 `npx skills@1.10.0 add ...`。这不是鲸鲸运行时要求，skill 自带作者工具仍只需 Node.js 18+。
+- npm 提供的是通用安装器，skill 从 GitHub 下载；没有单独发布名为 whale-plugin-author 的 npm 包，也不会安装或启用鲸鲸插件。
+- 首次安装先查看来源与文件。已有同名 skill 时先备份，通用安装器可能覆盖它；不要对未知来源加 `--yes`。需要“不覆盖已有目录”保证时改用下面的 Codex/Python 安装器。
+- `main` 会变化；需要复现时把源换为 `https://github.com/Banan1cee/whale-girl-plugins/tree/<完整提交SHA>/scripts/skills/whale-plugin-author`，保留安装器锁文件并核对其中的来源/commit。只有已合并到 main 的修改才包含在默认安装里。
+
+通用安装器用法与平台兼容性以 [官方 CLI 文档](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) 为准。
+
+### Codex 内置安装器（无需 npm）
+
+正式来源：Banan1cee/whale-girl-plugins，目录 scripts/skills/whale-plugin-author。没有新版 Node.js，或由 AI 代为安全安装时，优先使用 Codex 内置 skill-installer，按其实际脚本位置运行：
 
 ```text
 python <skill-installer>/scripts/install-skill-from-github.py --repo Banan1cee/whale-girl-plugins --path scripts/skills/whale-plugin-author --ref <完整提交SHA> --dest <skills目录>
@@ -14,7 +34,7 @@ python <skill-installer>/scripts/install-skill-from-github.py --repo Banan1cee/w
 
 本 skill 另有 scripts/install.py，供无现成安装器或需要原子安装与来源记录时使用：`python install.py --dest <skills目录> [--ref main或完整SHA]`。只从官方市场下载，安装前固定 SHA，完整检查后才原子移入目标；不覆盖同名 skill，不执行下载内容，不安装插件。默认目录为 CODEX_HOME/skills 或 ~/.codex/skills；不自动后台更新。失败不产生最终同名目录，临时缓存可能保留，不做激进清理。
 
-如果尚未合并，官方远程安装需待本次目录进入目标仓库后，才能完成端到端复核。检查 verification.json，不把本地复制测试称为官方远程已成功。
+远程验证必须写清实际安装的完整提交和安装器版本；PR 分支的远程安装成功不等于 main 已更新。检查 verification.json，不把本地复制测试称为官方远程已成功。
 
 用户提示词：
 > 从 Banan1cee/whale-girl-plugins 的 scripts/skills/whale-plugin-author 安装鲸鲸插件作者 skill。先解析 main 的完整提交并记录，优先用内置 skill-installer；不覆盖已有版本，不安装或启用插件。安装后检查文件与引用，告诉我何时可调用。

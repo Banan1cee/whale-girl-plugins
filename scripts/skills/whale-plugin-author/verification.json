@@ -2,7 +2,7 @@
   "date": "2026-12-03",
   "platform": "Windows",
   "node": "v24.18.1",
-  "status": "local maintenance verified; remote CI and official installation of this revision not yet run",
+  "status": "local maintenance and official GitHub skill installation verified; documentation follow-up pending PR merge",
   "hostCommit": "15082ec94f75c1615835b4aaaf0f1308d6118aae",
   "marketBaseCommit": "733e6d8860d2d6f6b4f6c8120ec711458cea3c48",
   "checks": {
@@ -81,6 +81,21 @@
       "passed": false,
       "findings": 9,
       "scope": "existing plugin/test fixtures; no findings added by this change; unrelated files preserved"
+    },
+    "officialRemoteInstall": {
+      "passed": true,
+      "date": "2026-12-03",
+      "installer": "skills@1.10.0 from npm",
+      "commit": "6cef87f6b13b46fae936a408c3f42cf9f91883a5",
+      "source": "https://github.com/Banan1cee/whale-girl-plugins/tree/6cef87f6b13b46fae936a408c3f42cf9f91883a5/scripts/skills/whale-plugin-author",
+      "repositoryRootDiscovery": "npx skills@1.10.0 add Banan1cee/whale-girl-plugins --list passed",
+      "scope": "isolated temporary home; Codex global copy; real user skill untouched",
+      "sourceLock": "commit, ref, skillPath and skillFolderHash recorded by installer",
+      "verification": [
+        "all contentHashes and registry equality passed",
+        "owning market protocol and validator match passed"
+      ],
+      "limitations": "exact installed commit predates this installation-guide follow-up; PR branch success does not imply main availability"
     }
   },
   "notVerified": [
@@ -89,7 +104,7 @@
     "independent AI evaluation not run; no delegation authorization",
     "fixed-image Docker isolation not rerun for this documentation/tool sync",
     "real client install/enable/send not run",
-    "official remote installation of this changed revision not run; no claim of post-merge availability"
+    "post-merge main installation of this documentation follow-up not run"
   ],
   "safety": {
     "pluginsInstalled": false,

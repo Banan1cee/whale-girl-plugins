@@ -8,7 +8,7 @@
     "copiedAt": "2026-12-03",
     "commitNote": "同步固定宿主提交的注册表、清单校验与受限 Wasm 实现；作者文档按当前市场规则维护。"
   },
-  "marketCommit": "733e6d8860d2d6f6b4f6c8120ec711458cea3c48",
+  "marketCommit": "6cef87f6b13b46fae936a408c3f42cf9f91883a5",
   "upstream": [
     {
       "source": "scripts/plugin-cli.js",
@@ -49,7 +49,7 @@
   ],
   "validation": {
     "independentAI": "not-run",
-    "officialRemoteInstall": "not-run-for-this-revision"
+    "officialRemoteInstall": "passed at 6cef87f6b13b46fae936a408c3f42cf9f91883a5 via skills@1.10.0; see verification.json for scope"
   },
   "hostVersion": "4.3.0",
   "hostEpoch": 1,
@@ -142,7 +142,7 @@
     "references/agent-tools.md": "aa8eadb6124352e506b6afc3edb7ce69e8d89d15c253538fda593680bb28447d",
     "references/authoring.md": "3fe45aebcd9d1ff32dbb4403b36f35f60dcf650dac619db73c2eaf3b614c893d",
     "references/host-capabilities.md": "b6fdcfc5207b5798870f328a48d2820410ae0f1299f5bedf3a058a3be69d30db",
-    "references/market.md": "5f4267f8a6947f542daccafdf300ebaf2445c45fe0c2555695493a0c80143d6a",
+    "references/market.md": "3847fee64e854df24edfe98e1fd5b458c5e092c97dcf6fb8c4cee5cc49496f1b",
     "references/node-plugins.md": "424a0d0602270e22cf283d28d52049b004c910440b8dd39e3dc422cebe6216e3",
     "references/plugin-parity.md": "4a778e81e1259f61b6dee55a33f6ed669c8116616f6c046fd4a0241d3f3df9d9",
     "references/protocol.md": "6015608984d7273fa490f1a2dc76b18b4843e08410a99c1b5612e1cec5b6ab88",
@@ -159,7 +159,7 @@
     "scripts/market-check.py": "5d0732a841b205522d5b160efe41ef32dd45275eadffe80f705f24cf0aec788c",
     "scripts/select-level.js": "c6d9dd4d4d96c67d9cbf69e86b79d3e0df7ac16ff5292e8c5ce2fc88cda076d5",
     "scripts/verify-sources.js": "03847a43fd6d82383ee2df21093541d47a58cc8899229ef8288ac0426847bd48",
-    "verification.json": "4f46ecb7054b6dc0b5f82ab918bec927ed0baa596d4b9a50387b7429b5cf7f70"
+    "verification.json": "41cb438c27743464afcc235c4ddd6486abfb3aacfb6046729bd871b693be6a11"
   },
   "maintenancePathReason": "Trusted gate allows scripts/ maintenance paths, not a new top-level skills/ directory; no gate changes."
 }

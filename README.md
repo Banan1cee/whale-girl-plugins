@@ -6,7 +6,17 @@
 
 [whale-plugin-author](scripts/skills/whale-plugin-author/SKILL.md) 提供独立的 0–4 级模板、源码构建、校验与打包工具。优先最低充分等级，4 级公开能力仍不足才定向调查宿主源码；制作不自动安装、启用或投稿。
 
-可对 Codex 说：
+**分享链接：** [GitHub · whale-plugin-author](https://github.com/Banan1cee/whale-girl-plugins/tree/main/scripts/skills/whale-plugin-author)。
+
+已有 Node.js 22.20.0+ 和 Git 时，复制下面一条命令安装到 Codex（全局可用）：
+
+```bash
+npx skills add Banan1cee/whale-girl-plugins --skill whale-plugin-author --agent codex --global
+```
+
+这里的 `skills` 是现成的 npm 安装器，skill 内容来自上面的官方 GitHub 仓库，不需要另装鲸鲸 npm 包。已有同名 skill 时先备份；通用安装器可能覆盖它，不要用 `--yes` 绕过确认。只想用于当前项目可去掉 `--global`。skill 自带作者工具仍只需 Node.js 18+。
+
+没有新版 Node.js，也可对 Codex 说：
 
 > 从 Banan1cee/whale-girl-plugins 的 scripts/skills/whale-plugin-author 安装插件作者 skill。先解析 main 为完整提交，使用内置 skill-installer，不覆盖已有版本，不安装插件。
 
