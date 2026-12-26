@@ -50,7 +50,7 @@ test('4.3 宿主运行 ZIP 入口，验证路由、FAQ 跨调用状态及停用'
   });
   await once(server, 'listening');
   const settings = {
-    lightRouting: true, channel: '自定义',
+    routingPolicy: 'conservative', lightRouting: true, channel: '自定义',
     custom: { baseUrl: 'http://127.0.0.1:' + server.address().port + '/v1', model: 'fixture-model' },
   };
   const writeGrant = enabled => fs.writeFileSync(path.join(install, 'grant.json'), JSON.stringify({
@@ -61,10 +61,10 @@ test('4.3 宿主运行 ZIP 入口，验证路由、FAQ 跨调用状态及停用'
     approvedDataAccess: manifest.dataAccess, settings,
   }));
   const dispatcher = new UnifiedCapabilityDispatcher({ plugins: runtime, logger: null });
-  dispatcher.define('chat.generate@1', { builtin: async () => ({ text: '宿主原始生成' }) });
+  const mainCalls = [];
+  dispatcher.define('chat.generate@1', { builtin: async input => { mainCalls.push(input); return { text: '宿主原始生成' }; } });
   dispatcher.define('chat.pre_reply@1', { builtin: async () => ({ action: 'pass' }) });
   dispatcher.define('tool.run@1', { builtin: async () => null });
-  const mainCalls = [];
   const app = { plugins: runtime, capabilities: dispatcher, llm: { complete: async input => {
     mainCalls.push(input);
     return '主模型回复';
@@ -94,12 +94,12 @@ test('4.3 宿主运行 ZIP 入口，验证路由、FAQ 跨调用状态及停用'
   assert.doesNotMatch(JSON.stringify(requests[0]), /宿主提示词|此前的回复/);
   assert.equal(mainCalls.length, 0);
 
-  assert.deepEqual(await chat('比较这两种方案'), { text: '主模型回复' });
+  assert.deepEqual(await chat('比较这两种方案'), { text: '宿主原始生成' });
   assert.equal(requests.length, 1);
   assert.equal(mainCalls[0].system, '宿主提示词');
   assert.equal(mainCalls[0].turns[0].content, '此前的回复');
   status = 429;
-  assert.deepEqual(await chat('你好'), { text: '主模型回复' });
+  assert.deepEqual(await chat('你好'), { text: '宿主原始生成' });
   assert.equal(requests.length, 2);
   assert.equal(mainCalls.length, 2);
 
@@ -160,15 +160,16 @@ test('4.3 宿主运行 ZIP 入口，验证路由、FAQ 跨调用状态及停用'
   assert.equal(requests.length, 2);
   assert.equal(mainCalls.length, 2);
 
-  assert.deepEqual(await chat('复杂任务', 'first', 'web', 'group'), { text: '主模型回复' });
+  assert.deepEqual(await chat('复杂任务', 'first', 'web', 'group'), { text: '宿主原始生成' });
   settings.replyMode = 'chat';
   writeGrant(true);
-  assert.deepEqual(await chat('继续回答'), { text: '主模型回复' });
+  assert.deepEqual(await chat('继续回答'), { text: '宿主原始生成' });
   assert.equal((await tool({ action: 'faqStatus' })).total, 2);
+  assert.equal(mainCalls.length, 4);
   writeGrant(false);
   assert.deepEqual(await chat('早安！'), { text: '宿主原始生成' });
   assert.equal(requests.length, 2);
-  assert.equal(mainCalls.length, 4);
+  assert.equal(mainCalls.length, 5);
 
   // Exercise the real chat entry point as well as calling providers directly.
   const { Bot } = require(path.join(hostPath, 'src/pipeline/bot'));
@@ -198,14 +199,16 @@ test('4.3 宿主运行 ZIP 入口，验证路由、FAQ 跨调用状态及停用'
   const quotedUntil = JSON.parse(fs.readFileSync(routeContextPath)).find(row => row.quoted).until;
   assert.equal((await send('谢谢！')).reply, '本地接口回复', '普通问候仍可走轻量渠道');
   assert.equal(requests.length, 3);
-  assert.equal((await send('早安！')).reply, '主模型回复', '相同文字短时间内出现引用时保守回退');
+  assert.equal((await send('早安！')).reply, '本地接口回复', '宿主明确标记未引用时，独立处理同文新消息');
   assert.equal(JSON.parse(fs.readFileSync(routeContextPath)).find(row => row.quoted).until, quotedUntil);
   const priorProviders = Object.keys(manifest.provides).filter(name => name !== 'chat.pre_reply@1');
   const grantPath = path.join(install, 'grant.json');
   const grant = JSON.parse(fs.readFileSync(grantPath));
   fs.writeFileSync(grantPath, JSON.stringify({ ...grant, epoch: randomUUID(), approvedProviders: priorProviders }));
-  assert.equal((await send('哈喽')).reply, '主模型回复', '门禁未授权时不外发');
+  assert.equal((await send('哈喽')).reply, '本地接口回复', '新版宿主直接提供未引用标记');
 
+  assert.equal((await send('哈喽', { replyToBot: true })).reply, '主模型回复', '无门禁时引用仍不得外发');
+  assert.equal(requests.length, 5);
   settings.replyMode = 'faq';
   writeGrant(true);
   assert.match((await send('退款问题')).reply, /2\. 退款多久到账/);
@@ -214,5 +217,5 @@ test('4.3 宿主运行 ZIP 入口，验证路由、FAQ 跨调用状态及停用'
   assert.equal((await send('2')).reply, '新版答复。', '有效菜单由 gate 唤醒');
   assert.equal((await send('2')).action, 'ignore', '用过的编号不能再次唤醒');
   bot.computeTrigger = trigger;
-  assert.equal(requests.length, 3);
+  assert.equal(requests.length, 5);
 });

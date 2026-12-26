@@ -4,7 +4,7 @@
   "id": "model-router",
   "name": "轻问路由",
   "author": "WhaleGirl社区贡献",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "minAppVersion": "4.3.0",
   "description": "本地规则分流日常短问，支持 DeepSeek、Gemini 等渠道及主模型回退。私聊可切换 FAQ，支持 CSV 和旧问答库导入。",
   "entry": "plugin.js",
